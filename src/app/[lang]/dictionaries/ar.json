@@ -74,6 +74,8 @@
     "jobStatusDraft": "مسودة",
     "jobCreated": "تم إنشاء الوظيفة",
     "jobCreateError": "تعذّر إنشاء الوظيفة. يُرجى المحاولة مرة أخرى.",
+    "deleteJob": "حذف الوظيفة",
+    "jobDeleteError": "تعذّر حذف الوظيفة. يُرجى المحاولة مرة أخرى.",
     "myWorkspace": "مساحتي",
     "jobsCount": "{count} وظائف",
     "signInErrorInvalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { Briefcase, Loader2, Plus } from 'lucide-react'
+import { Briefcase, Loader2, Plus, Trash2 } from 'lucide-react'
 import AppShell from './AppShell'
 import EmptyState from './EmptyState'
 import { useTranslate, useLocale, useLocaleRouter } from '@/context/I18nContext'
@@ -21,6 +21,8 @@ export default function WorkspaceView({ email, jobs }: { email: string | null; j
   const [title, setTitle] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState(false)
 
   const onCreate = async (e: FormEvent) => {
     e.preventDefault()
@@ -45,6 +47,20 @@ export default function WorkspaceView({ email, jobs }: { email: string | null; j
       setError(true)
     } finally {
       setBusy(false)
+    }
+  }
+
+  const onDelete = async (id: string) => {
+    setDeletingId(id)
+    setDeleteError(false)
+    try {
+      const res = await fetch(`/api/jobs/${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error('delete failed')
+      router.refresh()
+    } catch {
+      setDeleteError(true)
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -82,10 +98,13 @@ export default function WorkspaceView({ email, jobs }: { email: string | null; j
             ) : (
               <ul className="space-y-3">
                 {jobs.map((job) => (
-                  <li key={job.id}>
+                  <li
+                    key={job.id}
+                    className="card group relative flex items-center gap-2 p-2 transition hover:border-primary-300 hover:shadow-lift"
+                  >
                     <Link
                       href={`/workspace/jobs/${job.id}`}
-                      className="card flex items-center justify-between gap-3 p-4 transition hover:border-primary-300 hover:shadow-lift"
+                      className="flex min-w-0 flex-1 items-center justify-between gap-3 p-2"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
@@ -104,9 +123,27 @@ export default function WorkspaceView({ email, jobs }: { email: string | null; j
                         {job.status === 'matrix_approved' ? t('jobStatusMatrixApproved') : t('jobStatusDraft')}
                       </span>
                     </Link>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(job.id)}
+                      disabled={deletingId === job.id}
+                      aria-label={t('deleteJob')}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    >
+                      {deletingId === job.id ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={16} />
+                      )}
+                    </button>
                   </li>
                 ))}
               </ul>
+            )}
+            {deleteError && (
+              <p role="alert" className="mt-2 text-sm text-red-600">
+                {t('jobDeleteError')}
+              </p>
             )}
           </div>
         </div>

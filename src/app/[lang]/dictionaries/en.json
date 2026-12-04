@@ -74,6 +74,8 @@
     "jobStatusDraft": "Draft",
     "jobCreated": "Job created",
     "jobCreateError": "Could not create the job. Please try again.",
+    "deleteJob": "Delete job",
+    "jobDeleteError": "Could not delete the job. Please try again.",
     "myWorkspace": "My Workspace",
     "jobsCount": "{count} jobs",
     "signInErrorInvalid": "Invalid email or password.",

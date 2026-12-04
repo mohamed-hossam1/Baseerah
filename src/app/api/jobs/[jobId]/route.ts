@@ -91,3 +91,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ jo
 
   return NextResponse.json({ ok: true, job: updated })
 }
+
+export async function DELETE(_request: Request, { params }: { params: Promise<{ jobId: string }> }) {
+  const user = await requireUser()
+  if (!user) return NextResponse.json({ ok: false, error: 'unauthenticated' }, { status: 401 })
+
+  const { jobId } = await params
+  const job = await loadOwnedJob(jobId, user.id)
+  if (!job) return NextResponse.json({ ok: false, error: 'not_found' }, { status: 404 })
+
+  await db.delete(jobs).where(and(eq(jobs.id, jobId), eq(jobs.workspaceId, user.id)))
+
+  return NextResponse.json({ ok: true })
+}
