@@ -1,0 +1,36 @@
+'use client'
+
+import { useState } from 'react'
+import { Play, Loader2 } from 'lucide-react'
+import { useTranslate, useLocaleRouter } from '@/context/I18nContext'
+
+export default function DemoLoginButton({ className = 'btn-secondary w-full' }: { className?: string }) {
+  const t = useTranslate()
+  const router = useLocaleRouter()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+
+  const onClick = async () => {
+    setBusy(true)
+    setError(false)
+    try {
+      const res = await fetch('/api/auth/demo', { method: 'POST' })
+      if (!res.ok) throw new Error('demo failed')
+      router.push('/workspace')
+      router.refresh()
+    } catch {
+      setError(true)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <button type="button" onClick={onClick} disabled={busy} className={className}>
+        {busy ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
+        {busy ? t('demoLoggingIn') : t('demoLogin')}
+      </button>
+      {error && <p role="alert" className="mt-2 text-xs text-red-600">{t('demoErrorGeneric')}</p>}
+    </div>
+  )
+}

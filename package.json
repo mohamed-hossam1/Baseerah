@@ -1,0 +1,49 @@
+{
+  "name": "baseerah",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "oxlint src e2e tests playwright.config.ts next.config.ts tailwind.config.js drizzle.config.ts",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:e2e": "playwright test",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@ai-sdk/groq": "^3.0.84",
+    "@ai-sdk/openai-compatible": "^1.0.65",
+    "@llamaindex/liteparse": "^2.22.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0",
+    "ai": "^6.0.336",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.59.0",
+    "mammoth": "^1.13.0",
+    "next": "^16.5.0",
+    "postgres": "^4.2.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "autoprefixer": "^10.6.1",
+    "drizzle-kit": "^0.31.11",
+    "oxlint": "^1.81.0",
+    "playwright": "^1.65.1",
+    "postcss": "^8.5.30",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.2"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

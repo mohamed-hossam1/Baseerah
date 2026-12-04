@@ -1,0 +1,149 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/busmora-8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-inter: 'Inter';
+  --font-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+  --cosmic-deep: #080911;
+  --cosmic-canvas: #171926;
+  --cosmic-card: #121520;
+  --cosmic-raised: #1b1d30;
+  --cosmic-active: #212936;
+  --lavender-canvas: #edf0fe;
+  --stage-subtle: #a6afd5;
+  --stage-muted: #bdc5e6;
+  --shadow-color: 23 25 38;
+}
+
+@layer base {
+  html { @apply antialiased; scroll-behavior: smooth; scroll-padding-top: 7rem; }
+  body { @apply bg-ink-50 text-ink-900 font-sans; margin: 0; min-width: 320px; }
+  body[dir='rtl'] { font-family: var(--font-arabic); }
+  #root { min-height: 100dvh; display: flex; flex-direction: column; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid #8f70ff; outline-offset: 3px; }
+  ::selection { background: #6437fc; color: white; }
+  input, textarea, select { min-width: 0; }
+  img { max-width: 100%; }
+}
+
+@layer components {
+  .btn-primary { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-600 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; box-shadow: 0 3px 10px rgb(100 55 252 / .15); }
+  .btn-secondary { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-medium text-ink-700 transition hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50; }
+  .input-field { @apply w-full rounded-xl border border-ink-300 bg-white px-4 py-3 text-base text-ink-900 placeholder:text-ink-500 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 sm:text-sm; }
+  .card { @apply rounded-2xl border border-ink-200 bg-white; box-shadow: 0 2px 8px rgb(23 25 38 / .025); }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium; }
+  .section-kicker { @apply inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[.14em] text-primary-700; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .sleek-scrollbar { scrollbar-width: thin; scrollbar-color: #d4daeb transparent; }
+  .sleek-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+  .sleek-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .sleek-scrollbar::-webkit-scrollbar-thumb { border-radius: 9999px; background: #d4daeb; }
+  .sleek-scrollbar::-webkit-scrollbar-thumb:hover { background: #a6afd5; }
+  .sleek-scrollbar::-webkit-scrollbar-button { display: none; }
+  .workspace-page { @apply h-full overflow-y-auto p-4 sm:p-7 lg:p-8; }
+  .workspace-heading { @apply text-2xl font-semibold tracking-tight text-ink-900; }
+  .workspace-description { @apply mt-1.5 text-sm leading-relaxed text-ink-600; }
+  .stat-card { @apply rounded-2xl border border-ink-200 bg-white p-4; }
+}
+
+/* `position: relative` keeps absolutely positioned descendants (e.g. `sr-only`
+   inputs) inside the app frame; without it they anchor to <body>, stretch the
+   document past 100dvh and let the page scroll into blank space below. */
+.dashboard-stage { position: relative; height: 100dvh; overflow: hidden; background: var(--cosmic-deep); padding: 12px; }
+.dashboard-theme { color-scheme: light; background: var(--cosmic-card); font-family: 'Inter', system-ui, sans-serif; }
+.dashboard-theme[dir='rtl'] { font-family: var(--font-arabic); }
+.dashboard-frame { border: 1px solid #303543; border-radius: 24px; isolation: isolate; }
+.dashboard-sidebar { background: var(--cosmic-card); color: #bdc5e6; }
+.dashboard-desktop-sidebar { width: 244px; padding: 10px; border-inline-end: 1px solid #272c3c; }
+.dashboard-nav-link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 12px 14px; border: 1px solid transparent; border-radius: 12px; color: #bdc5e6; font-size: 13px; font-weight: 500; transition: background .15s, color .15s; }
+.dashboard-nav-link:hover { background: #212936; color: #fff; }
+.dashboard-nav-link[aria-current='page'] { border-color: #7c5afb; background: #6437fc; color: #fff; box-shadow: 0 5px 20px rgb(100 55 252 / .18); }
+.dashboard-main { background: #edf0fe; border-radius: 17px; margin: 7px 7px 7px 0; }
+[dir='rtl'] .dashboard-main { margin: 7px 0 7px 7px; }
+.dashboard-topbar { min-height: 68px; background: #fff; border-bottom: 1px solid #d4daeb; }
+.dashboard-content { background: #edf0fe; }
+.dashboard-account { border: 1px solid #303543; border-radius: 14px; background: #1b1d30; }
+.modal-panel, .dashboard-theme .modal-panel { background: #fff; border-color: #d4daeb; box-shadow: 0 24px 80px rgb(8 9 17 / .25); }
+.modal-panel .input-field { background: #fafbff; }
+.modal-panel { overscroll-behavior: contain; }
+
+.auth-brand-panel { background: radial-gradient(ellipse at 90% 80%, #37257c 0%, transparent 55%), radial-gradient(ellipse at 0% 0%, #212936 0%, transparent 50%), #121520; }
+
+.hero-aurora { background: radial-gradient(ellipse at 15% 0%, rgba(100, 55, 252, .35) 0%, transparent 55%), radial-gradient(ellipse at 100% 20%, rgba(0, 177, 255, .18) 0%, transparent 50%), radial-gradient(ellipse at 50% 120%, rgba(255, 48, 103, .14) 0%, transparent 55%), #080911; }
+
+@keyframes skeleton-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.skeleton-shimmer { position: relative; overflow: hidden; background-color: #e4e8f5; }
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 30%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.35) 70%, transparent 100%);
+  animation: skeleton-shimmer 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fade-up 0.4s ease-out both; }
+
+@media (max-width: 767px) {
+  .dashboard-stage { padding: 0; }
+  .dashboard-frame { border: 0; border-radius: 0; }
+  .dashboard-main { margin: 0; border-radius: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  html, body, #root {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+  [data-testid='decision-card'] {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    margin-bottom: 12px !important;
+  }
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  a[href]::after {
+    content: none !important;
+  }
+}
