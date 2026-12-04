@@ -7,6 +7,8 @@ import {
   Award,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Loader2,
   MessageSquare,
@@ -76,6 +78,9 @@ export default function ScreeningCallView({
   const [togglingShortlist, setTogglingShortlist] = useState(false)
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const [showOverride, setShowOverride] = useState(false)
+  const [showAudit, setShowAudit] = useState(false)
 
   const [notes, setNotes] = useState(initialScreeningCall?.generalNotes ?? '')
 
@@ -741,10 +746,24 @@ export default function ScreeningCallView({
               </section>
 
               <section className="card mt-4 p-4">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-                  <ShieldAlert size={15} />
-                  {t('overrideTitle')}
-                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowOverride((v) => !v)}
+                  aria-expanded={showOverride}
+                  className="flex w-full items-center justify-between gap-2 text-start"
+                >
+                  <span className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                    <ShieldAlert size={15} />
+                    {t('overrideTitle')}
+                  </span>
+                  {showOverride ? (
+                    <ChevronUp size={16} className="text-ink-400" />
+                  ) : (
+                    <ChevronDown size={16} className="text-ink-400" />
+                  )}
+                </button>
+                {showOverride && (
+                <>
                 <p className="mt-1 text-xs text-ink-500">{t('overrideSubtitle')}</p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -849,6 +868,8 @@ export default function ScreeningCallView({
                     </p>
                   )}
                 </form>
+                </>
+                )}
               </section>
 
               <section className="card mt-4 p-4">
@@ -896,10 +917,23 @@ export default function ScreeningCallView({
               </section>
 
               <section className="card mt-4 p-4">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-                  <ClipboardList size={15} />
-                  {t('auditTrail')}
-                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowAudit((v) => !v)}
+                  aria-expanded={showAudit}
+                  className="flex w-full items-center justify-between gap-2 text-start"
+                >
+                  <span className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                    <ClipboardList size={15} />
+                    {t('auditTrail')}
+                  </span>
+                  {showAudit ? (
+                    <ChevronUp size={16} className="text-ink-400" />
+                  ) : (
+                    <ChevronDown size={16} className="text-ink-400" />
+                  )}
+                </button>
+                {showAudit && (
                 <div data-testid="override-audit-trail" className="mt-3 space-y-2">
                   {overrides.length === 0 ? (
                     <p className="rounded-xl bg-ink-50 px-4 py-6 text-center text-sm text-ink-400">{t('auditTrailEmpty')}</p>
@@ -933,6 +967,7 @@ export default function ScreeningCallView({
                     ))
                   )}
                 </div>
+                )}
               </section>
             </>
           )}

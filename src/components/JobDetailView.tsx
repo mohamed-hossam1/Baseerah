@@ -1512,6 +1512,82 @@ export default function JobDetailView({
                             )}
                         </div>
 
+                        <button
+                          type="button"
+                          data-testid="candidate-details-toggle"
+                          onClick={() => toggleDetails(candidate.id)}
+                          aria-expanded={Boolean(detailsExpanded[candidate.id])}
+                          className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-primary-600"
+                        >
+                          {detailsExpanded[candidate.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          {t('detailsToggle')}
+                        </button>
+
+                        {detailsExpanded[candidate.id] && (
+                          <div className="mt-2 space-y-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {assessment && assessment.effectiveOverallMatch !== assessment.aiOverallMatch && (
+                                <span
+                                  data-testid="candidate-original-match"
+                                  className="badge bg-ink-100 text-ink-600"
+                                  title={t('originalAiMatchHint')}
+                                >
+                                  {t('originalAiMatch')}: {t('matchScore', { score: assessment.aiOverallMatch })}
+                                </span>
+                              )}
+                              {assessment && (
+                                <span
+                                  data-testid="candidate-screening-status"
+                                  className={`badge ${screeningBadgeClass(candidate.screeningCallStatus)}`}
+                                >
+                                  <Phone size={13} />
+                                  {screeningLabel(candidate.screeningCallStatus)}
+                                </span>
+                              )}
+                              {candidate.redactionStats.count > 0 && (
+                                <span
+                                  data-testid="candidate-redaction"
+                                  className="badge bg-primary-50 text-primary-700"
+                                  title={candidate.redactionStats.categories.join(', ')}
+                                >
+                                  <ShieldCheck size={13} />
+                                  {t('cvRedactionBadge', { count: candidate.redactionStats.count })}
+                                  {candidate.redactionStats.categories.length > 0
+                                    ? ` · ${candidate.redactionStats.categories.join(', ')}`
+                                    : ''}
+                                </span>
+                              )}
+                              {candidate.overridesCount > 0 && (
+                                <span
+                                  data-testid="candidate-overrides-count"
+                                  className="badge bg-amber-50 text-amber-700"
+                                  title={t('overridesCountHint')}
+                                >
+                                  {t('overridesCount', { count: candidate.overridesCount })}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs text-ink-500">
+                                {t('evidenceSummary', {
+                                  demonstrated: counts.demonstrated,
+                                  claimed: counts.claimed,
+                                  notFound: counts.notFound,
+                                })}
+                              </span>
+                              <button
+                                type="button"
+                                data-testid="candidate-evidence-toggle"
+                                onClick={() => toggleEvidence(candidate.id)}
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700"
+                              >
+                                {isEvidenceOpen ? <EyeOff size={14} /> : <Eye size={14} />}
+                                {isEvidenceOpen ? t('evidenceHide') : t('evidenceToggle')}
+                                {isEvidenceOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                              </button>
+                            </div>
+
                         {candidate.blindText && (
                           <div className="mt-2">
                             <button
@@ -1625,6 +1701,8 @@ export default function JobDetailView({
                                 ))}
                               </div>
                             </div>
+                          </div>
+                        )}
                           </div>
                         )}
                       </div>
