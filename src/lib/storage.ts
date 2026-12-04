@@ -64,3 +64,10 @@ export async function downloadCvBytes(storagePath: string): Promise<Uint8Array> 
   if (error || !data) throw new Error(`Failed to download CV: ${error?.message ?? 'not found'}`)
   return new Uint8Array(await data.arrayBuffer())
 }
+
+export async function deleteCvBytes(storagePath: string): Promise<void> {
+  await ensureBucket()
+  const admin = createAdminClient()
+  const { error } = await admin.storage.from(CV_BUCKET).remove([storagePath])
+  if (error) throw new Error(`Failed to delete CV: ${error.message}`)
+}

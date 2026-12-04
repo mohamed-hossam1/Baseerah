@@ -1,5 +1,6 @@
 import { LiteParse } from '@llamaindex/liteparse'
 import mammoth from 'mammoth'
+import { extractText } from 'unpdf'
 
 export type ParseErrorCode = 'corrupt_file' | 'empty_file' | 'unsupported_format'
 
@@ -47,20 +48,39 @@ async function parsePdf(bytes: Uint8Array): Promise<ParseResult> {
   if (!hasPdfMagic(bytes)) {
     return { ok: false, errorCode: 'corrupt_file', message: 'File is not a valid PDF (bad signature).' }
   }
-  const parser = new LiteParse({ ocrEnabled: false, quiet: true })
   try {
+    const parser = new LiteParse({ ocrEnabled: false, quiet: true })
     const result = await parser.parse(Buffer.from(bytes))
     const text = (result.text ?? '').replace(/\r\n/g, '\n').trim()
     if (isBlank(text)) {
       return { ok: false, errorCode: 'empty_file', message: 'PDF contains no extractable text.' }
     }
     return { ok: true, text, pageCount: result.totalPages || result.pages.length || 1 }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+  } catch (primaryError) {
+    // The native liteparse/pdfium binary can panic on some PDFs in serverless
+    // environments (e.g. Vercel), surfacing as "Panic in async function".
+    // Fall back to a pure-JS extractor so a readable CV still parses.
+    const fallback = await parsePdfFallback(bytes)
+    if (fallback) return fallback
+
+    const message = primaryError instanceof Error ? primaryError.message : String(primaryError)
     if (/password|encrypt/i.test(message)) {
       return { ok: false, errorCode: 'corrupt_file', message: 'PDF is password-protected.' }
     }
     return { ok: false, errorCode: 'corrupt_file', message: `Could not read PDF: ${message}` }
+  }
+}
+
+async function parsePdfFallback(bytes: Uint8Array): Promise<ParseResult | null> {
+  try {
+    const { totalPages, text } = await extractText(Buffer.from(bytes), { mergePages: true })
+    const cleaned = (text ?? '').replace(/\r\n/g, '\n').trim()
+    if (isBlank(cleaned)) {
+      return { ok: false, errorCode: 'empty_file', message: 'PDF contains no extractable text.' }
+    }
+    return { ok: true, text: cleaned, pageCount: totalPages || 1 }
+  } catch {
+    return null
   }
 }
 

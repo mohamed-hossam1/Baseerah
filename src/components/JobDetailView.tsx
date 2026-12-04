@@ -180,6 +180,7 @@ export default function JobDetailView({
   const [evaluatingIds, setEvaluatingIds] = useState<Record<string, boolean>>({})
   const [evaluatingAll, setEvaluatingAll] = useState(false)
   const [togglingShortlistIds, setTogglingShortlistIds] = useState<Record<string, boolean>>({})
+  const [deletingIds, setDeletingIds] = useState<Record<string, boolean>>({})
 
   const [compareSelected, setCompareSelected] = useState<string[]>([])
   const [compareLimitHit, setCompareLimitHit] = useState(false)
@@ -419,6 +420,23 @@ export default function JobDetailView({
       setError(t('errorGeneric'))
     } finally {
       setTogglingShortlistIds((prev) => ({ ...prev, [candidateId]: false }))
+    }
+  }
+
+  const deleteCandidate = async (candidateId: string) => {
+    if (deletingIds[candidateId]) return
+    if (!window.confirm(t('confirmDeleteCandidate'))) return
+    setDeletingIds((prev) => ({ ...prev, [candidateId]: true }))
+    setError(null)
+    try {
+      const res = await fetch(`/api/jobs/${job.id}/candidates/${candidateId}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error('delete failed')
+      setCandidates((prev) => prev.filter((c) => c.id !== candidateId))
+      setCompareSelected((prev) => prev.filter((id) => id !== candidateId))
+    } catch {
+      setError(t('candidateDeleteError'))
+    } finally {
+      setDeletingIds((prev) => ({ ...prev, [candidateId]: false }))
     }
   }
 
@@ -1421,6 +1439,23 @@ export default function JobDetailView({
                               />
                               {statusConfig.label}
                             </span>
+                            {!candidate.id.startsWith('temp_') && (
+                              <button
+                                type="button"
+                                data-testid="candidate-delete"
+                                onClick={() => deleteCandidate(candidate.id)}
+                                disabled={Boolean(deletingIds[candidate.id])}
+                                aria-label={t('deleteCandidate')}
+                                title={t('deleteCandidate')}
+                                className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              >
+                                {deletingIds[candidate.id] ? (
+                                  <Loader2 size={14} className="animate-spin" />
+                                ) : (
+                                  <Trash2 size={14} />
+                                )}
+                              </button>
+                            )}
                           </div>
                         </div>
 
