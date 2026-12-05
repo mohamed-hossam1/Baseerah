@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   }
 }
 
-export const viewport: Viewport = { themeColor: '#171926' }
+export const viewport: Viewport = { themeColor: '#f7f9fc' }
 
 export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
   const { lang } = await params
@@ -47,7 +47,7 @@ export default async function RootLayout({ children, params }: { children: React
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -57,7 +57,10 @@ export default async function RootLayout({ children, params }: { children: React
             {children}
           </I18nProvider>
         </div>
-      </body>
+      {/* impeccable-live-start */}
+<script src="http://localhost:8400/live.js?token=c16b1f68-226d-4c12-88a5-756b3cfc860c"></script>
+{/* impeccable-live-end */}
+</body>
     </html>
   )
 }

@@ -5,7 +5,7 @@ import { dirForLocale, hasLocale, type Locale } from '@/lib/i18n'
 import { loadShortlistLinkRecordByToken } from '@/lib/decision-card-store'
 import { I18nProvider } from '@/context/I18nContext'
 
-export const viewport: Viewport = { themeColor: '#171926', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#f7f9fc', width: 'device-width', initialScale: 1 }
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params
@@ -38,7 +38,7 @@ export default async function ShortlistLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -48,7 +48,10 @@ export default async function ShortlistLayout({
             {children}
           </I18nProvider>
         </div>
-      </body>
+      {/* impeccable-live-start */}
+<script src="http://localhost:8400/live.js?token=c16b1f68-226d-4c12-88a5-756b3cfc860c"></script>
+{/* impeccable-live-end */}
+</body>
     </html>
   )
 }
