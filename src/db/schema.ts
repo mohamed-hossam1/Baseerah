@@ -53,6 +53,11 @@ export interface ManagerIntakeAnswer {
   answer: string
 }
 
+export interface ManagerChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
 export const managerIntakeForms = pgTable('manager_intake_forms', {
   id: uuid('id').primaryKey().defaultRandom(),
   jobId: uuid('job_id')
@@ -64,6 +69,8 @@ export const managerIntakeForms = pgTable('manager_intake_forms', {
   token: text('token').notNull().unique(),
   questions: jsonb('questions').$type<ManagerIntakeQuestion[]>().notNull().default([]),
   answers: jsonb('answers').$type<ManagerIntakeAnswer[]>().notNull().default([]),
+  messages: jsonb('messages').$type<ManagerChatMessage[]>().notNull().default([]),
+  contextSufficient: boolean('context_sufficient').notNull().default(false),
   status: text('status').$type<'pending' | 'completed' | 'skipped_with_assumptions'>().notNull().default('pending'),
   submittedAt: timestamp('submitted_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

@@ -6,6 +6,7 @@ import {
   jobs,
   managerIntakeForms,
   type Job,
+  type ManagerChatMessage,
   type ManagerIntakeAnswer,
   type ManagerIntakeForm,
   type ManagerIntakeQuestion,
@@ -18,6 +19,8 @@ export interface ManagerIntakeFormView {
   uiLanguage: string
   questions: ManagerIntakeQuestion[]
   answers: ManagerIntakeAnswer[]
+  messages: ManagerChatMessage[]
+  contextSufficient: boolean
   submittedAt: string | null
 }
 
@@ -38,6 +41,8 @@ function toView(form: ManagerIntakeForm, jobTitle: string, uiLanguage: string): 
     uiLanguage,
     questions: form.questions ?? [],
     answers: form.answers ?? [],
+    messages: form.messages ?? [],
+    contextSufficient: form.contextSufficient ?? false,
     submittedAt: form.submittedAt ? form.submittedAt.toISOString() : null,
   }
 }

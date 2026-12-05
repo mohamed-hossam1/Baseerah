@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -24,7 +24,6 @@ import {
   Plus,
   Quote,
   Save,
-  Send,
   ShieldCheck,
   ShieldOff,
   Sparkles,
@@ -66,13 +65,6 @@ export interface ManagerIntakeFormData {
   submittedAt: string | null
 }
 
-export interface MessageRow {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  createdAt: string
-}
-
 export interface CriterionRow {
   id: string
   name: string
@@ -93,7 +85,6 @@ export interface MatrixData {
 interface Props {
   email: string | null
   job: JobData
-  initialMessages: MessageRow[]
   initialMatrix: MatrixData | null
   initialManagerForm: ManagerIntakeFormData | null
   initialCandidates: SerializedCandidate[]
@@ -151,7 +142,6 @@ function Stepper({ steps, current, onSelect }: { steps: StepItem[]; current: num
 export default function JobDetailView({
   email,
   job: initialJob,
-  initialMessages,
   initialMatrix,
   initialManagerForm,
   initialCandidates,
@@ -160,7 +150,6 @@ export default function JobDetailView({
   const t = useTranslate()
   const router = useLocaleRouter()
   const [job, setJob] = useState<JobData>(initialJob)
-  const [messages, setMessages] = useState<MessageRow[]>(initialMessages)
   const [matrix, setMatrix] = useState<MatrixData | null>(initialMatrix)
   const [criteria, setCriteria] = useState<CriterionRow[]>(initialMatrix?.criteria ?? [])
   const [managerForm, setManagerForm] = useState<ManagerIntakeFormData | null>(initialManagerForm)
@@ -169,7 +158,6 @@ export default function JobDetailView({
   const [generatingShortlistLink, setGeneratingShortlistLink] = useState(false)
   const [generatingLink, setGeneratingLink] = useState(false)
   const [copying, setCopying] = useState(false)
-  const [proceeding, setProceeding] = useState(false)
 
   const [candidates, setCandidates] = useState<SerializedCandidate[]>(initialCandidates)
   const [consent, setConsent] = useState(false)
@@ -184,11 +172,6 @@ export default function JobDetailView({
 
   const [compareSelected, setCompareSelected] = useState<string[]>([])
   const [compareLimitHit, setCompareLimitHit] = useState(false)
-
-  const [chatInput, setChatInput] = useState('')
-  const [sendingChat, setSendingChat] = useState(false)
-  const [generating, setGenerating] = useState(false)
-  const [contextSufficient, setContextSufficient] = useState<boolean | null>(null)
 
   const [jdText, setJdText] = useState(initialJob.jdText ?? '')
   const [aiDisclosure, setAiDisclosure] = useState(initialJob.aiDisclosure)
@@ -208,13 +191,6 @@ export default function JobDetailView({
   })
   const [showAdvanced, setShowAdvanced] = useState(false)
 
-  const historyRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    const node = historyRef.current
-    if (node) node.scrollTop = node.scrollHeight
-  }, [messages, sendingChat])
-
   const applyMatrix = (next: MatrixData | null) => {
     setMatrix(next)
     setCriteria(next?.criteria ?? [])
@@ -224,55 +200,6 @@ export default function JobDetailView({
     setJob(next)
     setJdText(next.jdText ?? '')
     setAiDisclosure(next.aiDisclosure)
-  }
-
-  const sendIntake = async (e: FormEvent) => {
-    e.preventDefault()
-    const message = chatInput.trim()
-    if (!message || sendingChat) return
-    setSendingChat(true)
-    setError(null)
-    setChatInput('')
-    try {
-      const res = await fetch(`/api/jobs/${job.id}/intake`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
-      })
-      if (!res.ok) throw new Error('intake failed')
-      const data = (await res.json()) as {
-        userMessage: MessageRow
-        assistantMessage: MessageRow
-        unresolvedTechnicalGaps: string[]
-        contextSufficient: boolean
-      }
-      setMessages((prev) => [...prev, data.userMessage, data.assistantMessage])
-      setContextSufficient(data.contextSufficient)
-      setJob((prev) => ({ ...prev, unresolvedTechnicalGaps: data.unresolvedTechnicalGaps }))
-    } catch {
-      setError(t('errorGeneric'))
-      setChatInput(message)
-    } finally {
-      setSendingChat(false)
-    }
-  }
-
-  const generate = async () => {
-    if (generating) return
-    setGenerating(true)
-    setError(null)
-    try {
-      const res = await fetch(`/api/jobs/${job.id}/generate-matrix`, { method: 'POST' })
-      if (!res.ok) throw new Error('generate failed')
-      const data = (await res.json()) as { job: JobData; matrix: MatrixData }
-      applyJob(data.job)
-      applyMatrix(data.matrix)
-      setCurrentStep(2)
-    } catch {
-      setError(t('errorGeneric'))
-    } finally {
-      setGenerating(false)
-    }
   }
 
   const saveJd = async () => {
@@ -437,25 +364,6 @@ export default function JobDetailView({
       setError(t('candidateDeleteError'))
     } finally {
       setDeletingIds((prev) => ({ ...prev, [candidateId]: false }))
-    }
-  }
-
-  const proceedWithAssumptions = async () => {
-    if (proceeding) return
-    setProceeding(true)
-    setError(null)
-    try {
-      const res = await fetch(`/api/jobs/${job.id}/proceed-assumptions`, { method: 'POST' })
-      if (!res.ok) throw new Error('assumptions failed')
-      const data = (await res.json()) as { job: JobData; matrix: MatrixData; form: ManagerIntakeFormData | null }
-      applyJob(data.job)
-      applyMatrix(data.matrix)
-      setManagerForm(data.form)
-      setCurrentStep(2)
-    } catch {
-      setError(t('errorGeneric'))
-    } finally {
-      setProceeding(false)
     }
   }
 
@@ -721,7 +629,6 @@ export default function JobDetailView({
     const rankB = rankById.get(b.id) ?? Number.MAX_SAFE_INTEGER
     return rankA - rankB
   })
-  const managerPending = !managerForm || managerForm.status === 'pending'
   const managerStatusLabel =
     managerForm?.status === 'completed'
       ? t('managerIntakeStatusCompleted')
@@ -779,213 +686,70 @@ export default function JobDetailView({
               <section className="card flex flex-col p-4">
                 <div className="flex items-center gap-2">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
-                    <Sparkles size={17} />
+                    <Link2 size={17} />
                   </span>
                   <div>
-                    <h2 className="text-sm font-semibold text-ink-900">{t('intakeTitle')}</h2>
+                    <h2 className="text-sm font-semibold text-ink-900">{t('managerIntakeTitle')}</h2>
                     <p className="text-xs text-ink-500">{t('stepRoleHint')}</p>
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span
-                    data-testid="readiness"
-                    className={`badge ${
-                      contextSufficient === true
-                        ? 'bg-green-50 text-green-700'
-                        : contextSufficient === false
-                          ? 'bg-amber-50 text-amber-700'
-                          : 'bg-ink-100 text-ink-500'
-                    }`}
-                  >
-                    {contextSufficient === true ? t('intakeReady') : t('intakeNeedsMore')}
-                  </span>
-                </div>
+                <p className="mt-3 text-xs leading-relaxed text-ink-500">{t('managerChatIntro')}</p>
 
-                {job.unresolvedTechnicalGaps.length > 0 && (
-                  <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-                      <AlertTriangle size={13} />
-                      {t('unresolvedGaps')}
-                    </p>
-                    <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-xs text-amber-700">
-                      {job.unresolvedTechnicalGaps.map((gap, i) => (
-                        <li key={`${gap}-${i}`}>{gap}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <div
-                  ref={historyRef}
-                  data-testid="intake-history"
-                  className="sleek-scrollbar mt-3 max-h-72 min-h-40 flex-1 space-y-2 overflow-y-auto rounded-xl bg-ink-50 p-3"
-                >
-                  {messages.length === 0 ? (
-                    <p className="flex h-full min-h-32 flex-col items-center justify-center gap-2 text-center text-xs text-ink-400">
-                      <MessageSquare size={20} />
-                      {t('intakeEmpty')}
-                    </p>
-                  ) : (
-                    messages.map((m) => (
-                      <div
-                        key={m.id}
-                        data-testid="chat-message"
-                        data-role={m.role}
-                        className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
-                          m.role === 'user'
-                            ? 'ms-auto bg-primary-500 text-white'
-                            : 'me-auto border border-ink-200 bg-white text-ink-800'
+                {managerUrl ? (
+                  <div className="mt-3">
+                    <label className="text-xs font-semibold text-ink-700">{t('managerIntakeLinkLabel')}</label>
+                    <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        data-testid="manager-link"
+                        readOnly
+                        value={managerUrl}
+                        aria-label={t('managerIntakeLinkLabel')}
+                        className="input-field flex-1 bg-ink-50 text-xs"
+                      />
+                      <button type="button" onClick={copyManagerLink} disabled={copying} className="btn-secondary">
+                        {copying ? <Loader2 size={15} className="animate-spin" /> : <Copy size={15} />}
+                        {t('managerIntakeCopy')}
+                      </button>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span
+                        data-testid="manager-status"
+                        className={`badge ${
+                          managerForm?.status === 'completed'
+                            ? 'bg-green-50 text-green-700'
+                            : managerForm?.status === 'skipped_with_assumptions'
+                              ? 'bg-ink-100 text-ink-600'
+                              : 'bg-amber-50 text-amber-700'
                         }`}
                       >
-                        {m.content}
-                      </div>
-                    ))
-                  )}
-                  {sendingChat && (
-                    <div className="flex items-center gap-2 text-xs text-ink-400">
-                      <Loader2 size={14} className="animate-spin" />
-                      {t('sending')}
+                        {managerStatusLabel}
+                      </span>
                     </div>
-                  )}
-                </div>
-
-                <form onSubmit={sendIntake} className="mt-3 flex items-center gap-2">
-                  <input
-                    data-testid="intake-input"
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    placeholder={t('intakePlaceholder')}
-                    aria-label={t('intakePlaceholder')}
-                    className="input-field flex-1"
-                    disabled={sendingChat}
-                  />
-                  <button type="submit" data-testid="intake-send" disabled={sendingChat || !chatInput.trim()} className="btn-primary px-4">
-                    {sendingChat ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-                    <span className="hidden sm:inline">{t('send')}</span>
+                    {managerForm?.status === 'completed' && (
+                      <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-green-50 px-4 py-2 text-xs font-medium text-green-700">
+                        <Check size={14} />
+                        {t('managerChatCompletedNote')}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="generate-manager-link"
+                    onClick={generateManagerLink}
+                    disabled={generatingLink}
+                    className="btn-primary mt-3 w-full sm:w-auto"
+                  >
+                    {generatingLink ? <Loader2 size={16} className="animate-spin" /> : <Link2 size={16} />}
+                    {generatingLink ? t('managerIntakeGenerating') : t('managerIntakeGenerate')}
                   </button>
-                </form>
-
-                <button
-                  type="button"
-                  data-testid="generate-matrix"
-                  onClick={generate}
-                  disabled={generating}
-                  className="btn-primary mt-3 w-full"
-                >
-                  {generating ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-                  {generating ? t('generating') : t('generateMatrix')}
-                </button>
+                )}
               </section>
             )}
 
             {currentStep === 2 && (
               <>
-
-            {job.assumptionsUsed && (
-              <section data-testid="assumptions-banner" className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-                    <AlertTriangle size={19} />
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-amber-900">{t('managerIntakeAssumptionsTitle')}</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-amber-800">{t('managerIntakeAssumptionsDesc')}</p>
-                    <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-amber-900">
-                      {job.assumptionsList.map((assumption, index) => (
-                        <li key={`${assumption}-${index}`}>{assumption}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            <section data-testid="manager-intake-card" className="card p-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
-                    <Link2 size={19} />
-                  </span>
-                  <div>
-                    <h2 className="text-sm font-semibold text-ink-900">{t('managerIntakeTitle')}</h2>
-                    <p className="mt-0.5 text-xs text-ink-500">{t('managerIntakeSubtitle')}</p>
-                  </div>
-                </div>
-                <span
-                  data-testid="manager-status"
-                  className={`badge ${
-                    managerForm?.status === 'completed'
-                      ? 'bg-green-50 text-green-700'
-                      : managerForm?.status === 'skipped_with_assumptions'
-                        ? 'bg-ink-100 text-ink-600'
-                        : 'bg-amber-50 text-amber-700'
-                  }`}
-                >
-                  {managerStatusLabel}
-                </span>
-              </div>
-
-              {job.unresolvedTechnicalGaps.length > 0 ? (
-                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-                    <AlertTriangle size={13} />
-                    {t('unresolvedGaps')}
-                  </p>
-                  <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-xs text-amber-700">
-                    {job.unresolvedTechnicalGaps.map((gap, index) => (
-                      <li key={`${gap}-${index}`}>{gap}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-xs text-ink-500">{t('managerIntakeNoGaps')}</p>
-              )}
-
-              {managerUrl && (
-                <div className="mt-3">
-                  <label className="text-xs font-semibold text-ink-700">{t('managerIntakeLinkLabel')}</label>
-                  <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
-                    <input
-                      data-testid="manager-link"
-                      readOnly
-                      value={managerUrl}
-                      aria-label={t('managerIntakeLinkLabel')}
-                      className="input-field flex-1 bg-ink-50 text-xs"
-                    />
-                    <button type="button" onClick={copyManagerLink} disabled={copying} className="btn-secondary">
-                      {copying ? <Loader2 size={15} className="animate-spin" /> : <Copy size={15} />}
-                      {t('managerIntakeCopy')}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <button
-                  type="button"
-                  data-testid="generate-manager-link"
-                  onClick={generateManagerLink}
-                  disabled={generatingLink}
-                  className="btn-primary"
-                >
-                  {generatingLink ? <Loader2 size={16} className="animate-spin" /> : <Link2 size={16} />}
-                  {generatingLink ? t('managerIntakeGenerating') : t('managerIntakeGenerate')}
-                </button>
-                {managerPending && (
-                  <button
-                    type="button"
-                    data-testid="proceed-assumptions"
-                    onClick={proceedWithAssumptions}
-                    disabled={proceeding}
-                    className="btn-secondary"
-                  >
-                    {proceeding ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-                    {proceeding ? t('managerIntakeProceeding') : t('managerIntakeProceed')}
-                  </button>
-                )}
-              </div>
-            </section>
 
               <section className="card flex flex-col p-4">
                 <div className="flex items-center justify-between gap-2">

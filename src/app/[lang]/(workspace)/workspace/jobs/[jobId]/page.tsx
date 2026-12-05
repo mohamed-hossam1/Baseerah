@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { loadRankedCandidates, serializeCandidate } from '@/lib/candidates'
 import { loadActiveShortlistLink, loadDecisionCardMap } from '@/lib/decision-card-store'
-import { loadIntakeMessages, loadLatestMatrix, loadOwnedJob, requireUser } from '@/lib/jobs'
+import { loadLatestMatrix, loadOwnedJob, requireUser } from '@/lib/jobs'
 import { loadLatestManagerIntakeForm } from '@/lib/manager-intake'
 import { loadOverrideCountMap, loadScreeningCallStatusMap } from '@/lib/screening'
 import { hasLocale } from '@/lib/i18n'
@@ -15,9 +15,8 @@ export default async function JobDetailPage({ params }: { params: Promise<{ lang
   const job = await loadOwnedJob(jobId, user.id)
   if (!job) notFound()
 
-  const [messages, latest, managerForm, rankedCandidates, screeningStatus, overrideCounts, decisionCardMap, shortlistLink] =
+  const [latest, managerForm, rankedCandidates, screeningStatus, overrideCounts, decisionCardMap, shortlistLink] =
     await Promise.all([
-      loadIntakeMessages(jobId, user.id),
       loadLatestMatrix(jobId, user.id),
       loadLatestManagerIntakeForm(jobId, user.id),
       loadRankedCandidates(jobId, user.id),
@@ -46,12 +45,6 @@ export default async function JobDetailPage({ params }: { params: Promise<{ lang
         approvedMatrixVersion: job.approvedMatrixVersion,
         approvedAt: job.approvedAt ? job.approvedAt.toISOString() : null,
       }}
-      initialMessages={messages.map((m) => ({
-        id: m.id,
-        role: m.role,
-        content: m.content,
-        createdAt: m.createdAt.toISOString(),
-      }))}
       initialMatrix={
         latest
           ? {

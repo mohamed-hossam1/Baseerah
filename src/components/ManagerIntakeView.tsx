@@ -1,20 +1,13 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
-import { AlertTriangle, Check, Loader2, RotateCcw, Send, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { AlertTriangle, Check, Loader2, MessageSquare, Send, Sparkles } from 'lucide-react'
 import Brand from './Brand'
 import { useTranslate } from '@/context/I18nContext'
 
-interface ManagerQuestion {
-  id: string
-  question: string
-  hint?: string
-  suggestedAnswer?: string
-}
-
-interface ManagerAnswer {
-  questionId: string
-  answer: string
+interface ManagerChatMessage {
+  role: 'user' | 'assistant'
+  content: string
 }
 
 interface ManagerIntakeFormView {
@@ -22,21 +15,24 @@ interface ManagerIntakeFormView {
   status: 'pending' | 'completed' | 'skipped_with_assumptions'
   jobTitle: string
   uiLanguage: string
-  questions: ManagerQuestion[]
-  answers: ManagerAnswer[]
+  messages: ManagerChatMessage[]
+  contextSufficient: boolean
   submittedAt: string | null
 }
 
 export default function ManagerIntakeView({ form }: { form: ManagerIntakeFormView | null }) {
   const t = useTranslate()
-  const [answers, setAnswers] = useState<Record<string, string>>(() =>
-    Object.fromEntries((form?.questions ?? []).map((question) => [question.id, question.suggestedAnswer?.trim() ?? ''])),
-  )
-  const [edited, setEdited] = useState<Record<string, boolean>>({})
-  const [errors, setErrors] = useState<Record<string, boolean>>({})
-  const [submitting, setSubmitting] = useState(false)
+  const [messages, setMessages] = useState<ManagerChatMessage[]>(form?.messages ?? [])
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [completed, setCompleted] = useState(form?.status === 'completed')
+  const historyRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const node = historyRef.current
+    if (node) node.scrollTop = node.scrollHeight
+  }, [messages, sending])
 
   if (!form) {
     return (
@@ -76,34 +72,30 @@ export default function ManagerIntakeView({ form }: { form: ManagerIntakeFormVie
     )
   }
 
-  const onSubmit = async (event: FormEvent) => {
+  const onSend = async (event: FormEvent) => {
     event.preventDefault()
+    const message = input.trim()
+    if (!message || sending) return
+    setSending(true)
     setServerError(null)
-    const nextErrors: Record<string, boolean> = {}
-    for (const question of form.questions) {
-      if (!(answers[question.id] ?? '').trim()) nextErrors[question.id] = true
-    }
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
-
-    setSubmitting(true)
+    setInput('')
+    setMessages((prev) => [...prev, { role: 'user', content: message }])
     try {
-      const res = await fetch(`/api/manager-intake/${form.token}`, {
+      const res = await fetch(`/api/manager-intake/${form.token}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          answers: form.questions.map((question) => ({
-            questionId: question.id,
-            answer: (answers[question.id] ?? '').trim(),
-          })),
-        }),
+        body: JSON.stringify({ message }),
       })
-      if (!res.ok) throw new Error('submit failed')
-      setCompleted(true)
+      if (!res.ok) throw new Error('send failed')
+      const data = (await res.json()) as { ok: boolean; form: ManagerIntakeFormView; completed: boolean }
+      setMessages(data.form.messages ?? [])
+      if (data.completed) setCompleted(true)
     } catch {
       setServerError(t('errorGeneric'))
+      setInput(message)
+      setMessages((prev) => prev.slice(0, -1))
     } finally {
-      setSubmitting(false)
+      setSending(false)
     }
   }
 
@@ -113,76 +105,77 @@ export default function ManagerIntakeView({ form }: { form: ManagerIntakeFormVie
         <Brand light />
       </header>
 
-      <main className="mx-auto w-full max-w-xl flex-1 p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6">
-        <section className="card p-5 sm:p-6">
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6">
+        <section className="card flex flex-1 flex-col p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[.14em] text-primary-600">{t('managerIntakeTitle')}</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">{form.jobTitle}</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-600">{t('managerIntakeMobileSubtitle')}</p>
 
-          <form onSubmit={onSubmit} className="mt-5 space-y-5">
-            {form.questions.map((question, index) => (
-              <div key={question.id}>
-                <label htmlFor={`manager-${question.id}`} className="block text-sm font-semibold text-ink-800">
-                  {t('managerIntakeMobileQuestion', { number: index + 1 })}. {question.question}
-                </label>
-                {question.hint && <p className="mt-1 text-xs text-ink-500">{question.hint}</p>}
-                {question.suggestedAnswer && (
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-primary-700">
-                      <Sparkles size={11} />
-                      {t('managerIntakeMobileSuggestedBadge')}
-                    </span>
-                    {edited[question.id] && (
-                      <button
-                        type="button"
-                        data-testid="manager-answer-restore"
-                        onClick={() => {
-                          setAnswers((prev) => ({ ...prev, [question.id]: question.suggestedAnswer ?? '' }))
-                          setEdited((prev) => ({ ...prev, [question.id]: false }))
-                          setErrors((prev) => ({ ...prev, [question.id]: false }))
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary-600 hover:text-primary-700"
-                      >
-                        <RotateCcw size={11} />
-                        {t('managerIntakeMobileSuggestedRestore')}
-                      </button>
-                    )}
-                  </div>
-                )}
-                <textarea
-                  id={`manager-${question.id}`}
-                  data-testid="manager-answer"
-                  value={answers[question.id] ?? ''}
-                  onChange={(event) => {
-                    setAnswers((prev) => ({ ...prev, [question.id]: event.target.value }))
-                    setEdited((prev) => ({ ...prev, [question.id]: true }))
-                    setErrors((prev) => ({ ...prev, [question.id]: false }))
-                  }}
-                  placeholder={t('managerIntakeMobilePlaceholder')}
-                  aria-label={question.question}
-                  aria-invalid={Boolean(errors[question.id])}
-                  className={`input-field mt-2 min-h-24 resize-y ${errors[question.id] ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : ''}`}
-                  disabled={submitting}
-                />
-                {errors[question.id] && (
-                  <p data-testid="manager-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">
-                    {t('managerIntakeMobileRequired')}
-                  </p>
-                )}
-              </div>
-            ))}
-
-            {serverError && (
-              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
-                {serverError}
+          <div
+            ref={historyRef}
+            data-testid="manager-chat-history"
+            className="sleek-scrollbar mt-4 max-h-[50vh] min-h-40 flex-1 space-y-2 overflow-y-auto rounded-xl bg-ink-50 p-3"
+          >
+            {messages.length === 0 ? (
+              <p className="flex h-full min-h-32 flex-col items-center justify-center gap-2 text-center text-xs text-ink-400">
+                <MessageSquare size={20} />
+                {t('managerChatEmpty')}
               </p>
+            ) : (
+              messages.map((m, index) => (
+                <div
+                  key={index}
+                  data-testid="manager-chat-message"
+                  data-role={m.role}
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${
+                    m.role === 'user'
+                      ? 'ms-auto bg-primary-500 text-white'
+                      : 'me-auto border border-ink-200 bg-white text-ink-800'
+                  }`}
+                >
+                  {m.content}
+                </div>
+              ))
             )}
+            {sending && (
+              <div className="flex items-center gap-2 text-xs text-ink-400">
+                <Loader2 size={14} className="animate-spin" />
+                {t('sending')}
+              </div>
+            )}
+          </div>
 
-            <button type="submit" data-testid="manager-submit" disabled={submitting} className="btn-primary w-full">
-              {submitting ? <Loader2 size={17} className="animate-spin" /> : <Send size={17} />}
-              {submitting ? t('managerIntakeMobileSubmitting') : t('managerIntakeMobileSubmit')}
+          {serverError && (
+            <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+              {serverError}
+            </p>
+          )}
+
+          <form onSubmit={onSend} className="mt-3 flex items-center gap-2">
+            <input
+              data-testid="manager-chat-input"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={t('managerChatPlaceholder')}
+              aria-label={t('managerChatPlaceholder')}
+              className="input-field flex-1"
+              disabled={sending}
+            />
+            <button
+              type="submit"
+              data-testid="manager-chat-send"
+              disabled={sending || !input.trim()}
+              className="btn-primary px-4"
+            >
+              {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+              <span className="hidden sm:inline">{t('send')}</span>
             </button>
           </form>
+
+          <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-ink-400">
+            <Sparkles size={11} />
+            {t('managerChatHint')}
+          </p>
         </section>
       </main>
     </div>
