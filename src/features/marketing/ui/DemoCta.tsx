@@ -37,7 +37,7 @@ export default function DemoCta({
 
   return (
     <div className={className}>
-      <MarketingCta size={size} onClick={onClick}>
+      <MarketingCta size={size} onClick={onClick} aria-busy={busy || undefined}>
         {busy ? (
           <span className="inline-flex items-center gap-2">
             <Loader2 size={16} className="animate-spin" />
@@ -48,7 +48,7 @@ export default function DemoCta({
         )}
       </MarketingCta>
       {error && (
-        <p role="alert" className="mt-2 text-center text-xs text-rose-300">
+        <p role="alert" className="mt-2 text-center text-xs text-[var(--color-error)]">
           {t('demoErrorGeneric')}
         </p>
       )}

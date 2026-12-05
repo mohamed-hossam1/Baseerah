@@ -34,15 +34,24 @@ interface Props {
 }
 
 const EVIDENCE_STYLES: Record<EvidenceLevel, { badge: string; dot: string }> = {
-  Demonstrated: { badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200', dot: 'bg-emerald-500' },
-  Claimed: { badge: 'bg-amber-50 text-amber-700 border border-amber-200', dot: 'bg-amber-500' },
-  'Not found': { badge: 'bg-rose-50 text-rose-700 border border-rose-200', dot: 'bg-rose-500' },
+  Demonstrated: {
+    badge: 'bg-[var(--color-success-wash)] text-[var(--color-success)]',
+    dot: 'bg-[var(--color-success)]',
+  },
+  Claimed: {
+    badge: 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]',
+    dot: 'bg-[var(--color-warning)]',
+  },
+  'Not found': {
+    badge: 'bg-[var(--color-error-wash)] text-[var(--color-error)]',
+    dot: 'bg-[var(--color-error)]',
+  },
 }
 
 const SCREENING_STYLES: Record<ScreeningCallStatus, string> = {
-  not_started: 'bg-ink-100 text-ink-600',
-  in_progress: 'bg-amber-50 text-amber-700',
-  completed: 'bg-green-50 text-green-700',
+  not_started: 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)]',
+  in_progress: 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]',
+  completed: 'bg-[var(--color-success-wash)] text-[var(--color-success)]',
 }
 
 export default function CandidateComparisonView({ email, jobId, jobTitle, criteria, candidates, selectionValid }: Props) {
@@ -76,27 +85,27 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
     }
 
   return (
-    <AppShell email={email}>
+    <AppShell email={email} jobTitle={jobTitle}>
       <div className="workspace-page">
         <div className="mx-auto w-full max-w-6xl">
           <div className="flex flex-col gap-3">
             <Link
               href={`/workspace/jobs/${jobId}`}
-              className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-primary-600"
+              className="inline-flex min-h-11 w-fit items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] transition-[color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--color-accent)]"
             >
-              <ArrowLeft size={14} className="rtl:rotate-180" />
+              <ArrowLeft size={14} className="rtl:-scale-x-100" />
               {t('compareBackToJob')}
             </Link>
 
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[var(--color-accent)]">
                   <Columns3 size={17} />
                 </span>
                 <h1 className="workspace-heading truncate">{t('compareTitle')}</h1>
               </div>
               <p className="workspace-description">{t('compareSubtitle')}</p>
-              <p className="text-xs text-ink-500">{jobTitle}</p>
+              <p className="text-xs text-[var(--color-muted)]">{jobTitle}</p>
             </div>
           </div>
 
@@ -105,13 +114,13 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
               data-testid="compare-empty"
               className="card mt-5 flex flex-col items-center gap-3 px-4 py-12 text-center"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary-200 bg-primary-50 text-primary-600">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-card)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[var(--color-accent)]">
                 <Columns3 size={22} />
               </span>
-              <h2 className="text-sm font-semibold text-ink-900">{t('compareEmptyTitle')}</h2>
-              <p className="max-w-md text-xs leading-relaxed text-ink-500">{t('compareInvalidSelection')}</p>
+              <h2 className="text-sm font-semibold text-[var(--color-ink)]">{t('compareEmptyTitle')}</h2>
+              <p className="max-w-md text-xs leading-relaxed text-[var(--color-muted)]">{t('compareInvalidSelection')}</p>
               <Link href={`/workspace/jobs/${jobId}`} className="btn-primary mt-1">
-                <ArrowLeft size={16} className="rtl:rotate-180" />
+                <ArrowLeft size={16} className="rtl:-scale-x-100" />
                 {t('compareBackToJob')}
               </Link>
             </section>
@@ -122,12 +131,12 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                   {/* Header row */}
                   <div
                     data-testid="compare-criterion-header"
-                    className="sticky start-0 top-0 z-30 flex flex-col justify-end gap-1 border-b border-e border-ink-200 bg-ink-50 p-3 text-start"
+                    className="sticky start-0 top-0 z-30 flex flex-col justify-end gap-1 border-b border-e border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 text-start"
                   >
-                    <span className="text-xs font-semibold uppercase tracking-[.12em] text-ink-500">
+                    <span className="text-xs font-medium text-[var(--color-ink-2)]">
                       {t('compareCriterionColumn')}
                     </span>
-                    <span className="text-[11px] text-ink-400">
+                    <span className="text-[11px] text-[var(--color-muted)] tabular-nums">
                       {t('criteriaCount', { count: criteria.length })}
                     </span>
                   </div>
@@ -136,26 +145,26 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                     <header
                       key={candidate.id}
                       data-testid="compare-candidate-header"
-                      className="sticky top-0 z-20 flex flex-col gap-2 border-b border-e border-ink-200 bg-ink-50 p-3 text-start"
+                      className="sticky top-0 z-20 flex flex-col gap-2 border-b border-e border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 text-start"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="badge bg-primary-600 text-white">
+                        <span className="badge bg-[var(--color-accent)] text-[var(--color-accent-ink)] tabular-nums">
                           <Award size={13} />
                           {t('rankLabel', { rank: candidate.rank })}
                         </span>
                         <span
                           data-testid="compare-overall-match"
-                          className="badge bg-primary-50 text-primary-700"
+                          className="badge bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)] tabular-nums"
                         >
                           {t('compareOverallMatch')}: {t('matchScore', { score: candidate.overallMatch })}
                         </span>
                       </div>
 
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-ink-900">
+                        <p className="truncate text-sm font-semibold text-[var(--color-ink)]">
                           {t('compareCandidateLabel', { label: candidate.label })}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-ink-500">
+                        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[var(--color-muted)]">
                           <FileText size={12} className="shrink-0" />
                           <span className="truncate">{candidate.fileName}</span>
                         </p>
@@ -164,7 +173,7 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           data-testid="compare-open-risk"
-                          className="badge bg-amber-50 text-amber-700"
+                          className="badge bg-[var(--color-warning-wash)] text-[var(--color-warning)] tabular-nums"
                           title={t('compareOpenRisk')}
                         >
                           <ShieldAlert size={12} />
@@ -182,7 +191,7 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                       {candidate.missingMustHaves.length > 0 && (
                         <span
                           data-testid="compare-missing-must-have"
-                          className="badge bg-rose-50 text-rose-700"
+                          className="badge bg-[var(--color-error-wash)] text-[var(--color-error)] tabular-nums"
                         >
                           <AlertTriangle size={12} />
                           {t('missingMustHavesCount', { count: candidate.missingMustHaves.length })}
@@ -196,20 +205,20 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                     <Fragment key={criterion.id}>
                       <div
                         data-testid="compare-criterion-cell"
-                        className="sticky start-0 z-10 flex flex-col gap-1.5 border-b border-e border-ink-200 bg-white p-3 text-start"
+                        className="sticky start-0 z-10 flex flex-col gap-1.5 border-b border-e border-[var(--color-rule)] bg-[var(--color-paper)] p-3 text-start"
                       >
-                        <span className="text-sm font-medium text-ink-900">{criterion.name}</span>
+                        <span className="text-sm font-medium text-[var(--color-ink)]">{criterion.name}</span>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
                             className={`badge ${
                               criterion.requirementType === 'must_have'
-                                ? 'bg-primary-50 text-primary-700'
-                                : 'bg-ink-100 text-ink-600'
+                                ? 'bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)]'
+                                : 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)]'
                             }`}
                           >
                             {criterion.requirementType === 'must_have' ? t('mustHave') : t('niceToHave')}
                           </span>
-                          <span className="badge bg-ink-50 text-ink-500">
+                          <span className="badge bg-[var(--color-paper-2)] text-[var(--color-muted)] tabular-nums">
                             {t('compareWeightLabel')}: {criterion.weight}
                           </span>
                         </div>
@@ -224,7 +233,7 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                           <div
                             key={`${candidate.id}:${criterion.id}`}
                             data-testid="compare-cell"
-                            className="flex flex-col gap-2 border-b border-e border-ink-200 bg-white p-3 text-start"
+                            className="flex flex-col gap-2 border-b border-e border-[var(--color-rule)] bg-[var(--color-paper)] p-3 text-start"
                           >
                             <div className="flex items-center gap-2">
                               <span
@@ -244,7 +253,7 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                                   data-testid="compare-quote-toggle"
                                   onClick={() => toggleQuote(quoteKey)}
                                   aria-expanded={isOpen}
-                                  className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700"
+                                  className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-[var(--color-accent)] transition-[color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--color-accent-deep)]"
                                 >
                                   <Quote size={13} />
                                   {isOpen ? t('compareQuoteHide') : t('compareQuoteShow')}
@@ -253,15 +262,15 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                                 {isOpen && (
                                   <div
                                     data-testid="compare-quote"
-                                    className="mt-2 rounded-lg border border-ink-200 bg-ink-50 p-2.5"
+                                    className="mt-2 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-2.5"
                                   >
-                                    <blockquote className="flex items-start gap-1.5 text-xs italic leading-relaxed text-ink-700">
+                                    <blockquote className="flex items-start gap-1.5 text-xs italic leading-relaxed text-[var(--color-ink-2)]">
                                       <Quote size={12} className="mt-0.5 shrink-0" />
                                       <span>{cell.verbatimQuote}</span>
                                     </blockquote>
                                     {cell.rationale && (
-                                      <p className="mt-2 text-[11px] leading-relaxed text-ink-500">
-                                        <span className="font-semibold text-ink-600">
+                                      <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-muted)]">
+                                        <span className="font-medium text-[var(--color-ink-2)]">
                                           {t('compareRationaleLabel')}:{' '}
                                         </span>
                                         {cell.rationale}
@@ -271,7 +280,7 @@ export default function CandidateComparisonView({ email, jobId, jobTitle, criter
                                 )}
                               </div>
                             ) : (
-                              <span className="text-[11px] text-ink-400">{t('compareNoQuote')}</span>
+                              <span className="text-[11px] text-[var(--color-muted)]">{t('compareNoQuote')}</span>
                             )}
                           </div>
                         )

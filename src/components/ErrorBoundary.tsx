@@ -34,18 +34,25 @@ class ErrorBoundaryInner extends Component<Props & { t: Copy }, State> {
     const { t } = this.props
     if (this.state.hasError) {
       return (
-        <div className="flex h-full min-h-[400px] items-center justify-center p-6">
-          <div className="card w-full max-w-lg p-6 text-center space-y-4 border-red-200 shadow-lift">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-red-600">
-              <AlertTriangle size={28} />
+        <div className="flex h-full min-h-[400px] items-center justify-center bg-[var(--color-paper-2)] p-6">
+          <div
+            role="alert"
+            className="card w-full max-w-lg space-y-4 border-[var(--color-error)] bg-[var(--color-paper)] p-6 text-center"
+          >
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-error)]/30 bg-[var(--color-error-wash)] text-[var(--color-error)]">
+              <AlertTriangle size={22} strokeWidth={1.8} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-ink-900">{this.props.fallbackTitle || t('somethingWentWrong')}</h2>
-              <p className="mt-1 text-xs text-ink-500">{this.state.error?.message || t('unexpectedViewError')}</p>
+              <h2 className="font-[family-name:var(--font-display)] text-[length:var(--text-lg)] font-semibold tracking-[var(--tracking-display)] text-[var(--color-ink)] rtl:tracking-normal">
+                {this.props.fallbackTitle || t('somethingWentWrong')}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-2)]">
+                {this.state.error?.message || t('unexpectedViewError')}
+              </p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 pt-2 justify-center">
-              <button type="button" onClick={() => window.location.reload()} className="btn-primary text-xs py-2 px-4 gap-2">
-                <RefreshCw size={14} />
+            <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">
+              <button type="button" onClick={() => window.location.reload()} className="btn-primary gap-2">
+                <RefreshCw size={14} strokeWidth={1.8} />
                 {t('reloadPage')}
               </button>
             </div>

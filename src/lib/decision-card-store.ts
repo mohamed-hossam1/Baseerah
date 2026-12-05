@@ -18,6 +18,9 @@ import {
   type DecisionCardView,
 } from '@/lib/decision-card'
 import { synthesizeDecisionCardSummary } from '@/lib/ai/decision-card'
+import { extractCandidateContact } from '@/lib/cv/contact-extractor'
+import { liteparseParser } from '@/lib/cv/liteparse-parser'
+import { downloadCvBytes } from '@/lib/storage'
 
 export function serializeDecisionCard(row: DecisionCard): DecisionCardView {
   return {
@@ -169,9 +172,21 @@ export async function refreshDecisionCardForCandidate(params: {
   return saved
 }
 
+export interface PublicShortlistCandidateContact {
+  name: string | null
+  email: string | null
+  phone: string | null
+  linkedin: string | null
+}
+
 export interface PublicShortlistCandidate {
+  candidateId: string
   rank: number
   anonymizedLabel: string
+  fileName: string
+  mimeType: string
+  contact: PublicShortlistCandidateContact
+  cvUrl: string
   effectiveOverallMatch: number
   aiOverallMatch: number
   recommendation: DecisionCard['recommendation']
@@ -192,9 +207,65 @@ export interface PublicShortlistData {
 
 const ANONYMIZED_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P']
 
+async function backfillShortlistCandidateContact(row: {
+  candidateId: string
+  fileName: string
+  mimeType: string
+  storagePath: string
+  contactName: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  contactLinkedin: string | null
+}): Promise<PublicShortlistCandidateContact> {
+  if (
+    row.contactName == null &&
+    row.contactEmail == null &&
+    row.contactPhone == null &&
+    row.contactLinkedin == null &&
+    row.storagePath.trim().length > 0
+  ) {
+    try {
+      const bytes = await downloadCvBytes(row.storagePath)
+      const parsed = await liteparseParser({
+        bytes,
+        mimeType: row.mimeType,
+        fileName: row.fileName,
+      })
+      if (parsed.ok) {
+        const extracted = extractCandidateContact(parsed.text)
+        await db
+          .update(candidates)
+          .set({
+            contactName: extracted.name,
+            contactEmail: extracted.email,
+            contactPhone: extracted.phone,
+            contactLinkedin: extracted.linkedin,
+            updatedAt: new Date(),
+          })
+          .where(eq(candidates.id, row.candidateId))
+        return {
+          name: extracted.name,
+          email: extracted.email,
+          phone: extracted.phone,
+          linkedin: extracted.linkedin,
+        }
+      }
+    } catch {
+      // Best-effort backfill: never break shortlist rendering if storage/parse is unreachable.
+    }
+  }
+
+  return {
+    name: row.contactName ?? null,
+    email: row.contactEmail ?? null,
+    phone: row.contactPhone ?? null,
+    linkedin: row.contactLinkedin ?? null,
+  }
+}
+
 /**
  * Load public, strictly anonymized shortlist data for a valid token.
- * Never selects or returns workspaceId, HR email, file names, raw CV text, or
+ * Never selects or returns workspaceId, HR email, raw CV text, or
  * any non-shortlisted candidates.
  */
 export async function loadPublicShortlistByToken(token: string): Promise<PublicShortlistData | null> {
@@ -203,6 +274,14 @@ export async function loadPublicShortlistByToken(token: string): Promise<PublicS
 
   const rows = await db
     .select({
+      candidateId: candidates.id,
+      fileName: candidates.fileName,
+      mimeType: candidates.mimeType,
+      storagePath: candidates.storagePath,
+      contactName: candidates.contactName,
+      contactEmail: candidates.contactEmail,
+      contactPhone: candidates.contactPhone,
+      contactLinkedin: candidates.contactLinkedin,
       effectiveOverallMatch: decisionCards.effectiveOverallMatch,
       aiOverallMatch: decisionCards.aiOverallMatch,
       recommendation: decisionCards.recommendation,
@@ -224,9 +303,16 @@ export async function loadPublicShortlistByToken(token: string): Promise<PublicS
     )
     .orderBy(desc(decisionCards.effectiveOverallMatch), desc(decisionCards.createdAt))
 
+  const contacts = await Promise.all(rows.map((row) => backfillShortlistCandidateContact(row)))
+
   const shortlisted: PublicShortlistCandidate[] = rows.map((row, index) => ({
+    candidateId: row.candidateId,
     rank: index + 1,
     anonymizedLabel: ANONYMIZED_LETTERS[index] ?? String(index + 1),
+    fileName: row.fileName,
+    mimeType: row.mimeType,
+    contact: contacts[index]!,
+    cvUrl: `/api/shortlist/${token}/candidates/${row.candidateId}/cv`,
     effectiveOverallMatch: row.effectiveOverallMatch,
     aiOverallMatch: row.aiOverallMatch,
     recommendation: row.recommendation,

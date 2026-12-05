@@ -43,18 +43,48 @@ export default function SignUpPage() {
   return (
     <AuthLayout title={t('signUpTitle')} subtitle={t('signUpSubtitle')}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <AuthField label={t('emailLabel')} type="email" value={email} onChange={setEmail} placeholder={t('emailPlaceholder')} autoComplete="email" disabled={busy} />
-        <AuthField label={t('passwordLabel')} type="password" value={password} onChange={setPassword} placeholder={t('passwordPlaceholder')} autoComplete="new-password" disabled={busy} />
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <button type="submit" disabled={busy} className="btn-primary w-full">
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
+        <AuthField
+          label={t('emailLabel')}
+          type="email"
+          value={email}
+          onChange={setEmail}
+          placeholder={t('emailPlaceholder')}
+          autoComplete="email"
+          disabled={busy}
+          invalid={Boolean(error)}
+        />
+        <AuthField
+          label={t('passwordLabel')}
+          type="password"
+          value={password}
+          onChange={setPassword}
+          placeholder={t('passwordPlaceholder')}
+          autoComplete="new-password"
+          disabled={busy}
+          invalid={Boolean(error)}
+        />
+        {error && (
+          <div
+            role="alert"
+            className="rounded-[var(--radius-input)] border border-[var(--color-error)]/30 bg-[var(--color-error-wash)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-error)]"
+          >
+            {error}
+          </div>
+        )}
+        <button type="submit" disabled={busy} aria-busy={busy || undefined} className="btn-primary w-full">
+          {busy ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} strokeWidth={1.8} />}
           {busy ? t('creatingAccount') : t('signUpSubmit')}
         </button>
       </form>
 
-      <p className="mt-6 text-sm text-ink-600">
+      <p className="mt-6 text-sm text-[var(--color-ink-2)]">
         {t('haveAccount')}{' '}
-        <Link href="/signin" className="font-semibold text-primary-600 hover:text-primary-700">{t('signInLink')}</Link>
+        <Link
+          href="/signin"
+          className="font-semibold text-[var(--color-accent)] underline-offset-4 hover:text-[var(--color-accent-deep)] hover:underline"
+        >
+          {t('signInLink')}
+        </Link>
       </p>
     </AuthLayout>
   )

@@ -16,9 +16,9 @@
   --color-glyph-1: oklch(89% 0.025 254); --color-glyph-2: oklch(81% 0.045 255); --color-glyph-3: oklch(70% 0.085 256); --color-glyph-4: oklch(60% 0.13 257);
   --color-graphite-glyph-1: oklch(33% 0.03 262); --color-graphite-glyph-2: oklch(41% 0.05 260); --color-graphite-glyph-3: oklch(53% 0.1 258);
   --color-key-face: oklch(99.4% 0.003 250); --color-key-edge: oklch(80% 0.016 254);
-  --color-error: oklch(52% 0.19 27); --color-error-wash: oklch(96% 0.018 27);
-  --color-success: oklch(50% 0.12 150); --color-success-wash: oklch(96% 0.018 150);
-  --color-warning: oklch(62% 0.14 75); --color-warning-wash: oklch(96% 0.025 80);
+  --color-error: oklch(50% 0.19 27); --color-error-wash: oklch(96% 0.018 27);
+  --color-success: oklch(46% 0.12 150); --color-success-wash: oklch(96% 0.018 150);
+  --color-warning: oklch(47% 0.13 68); --color-warning-wash: oklch(96% 0.025 80);
 
   --font-display: 'Familjen Grotesk', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -67,4 +67,11 @@
   --accent-500: 47 91 235;
   --accent-600: 37 75 210;
   --accent-700: 32 62 175;
+}
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; }
 }

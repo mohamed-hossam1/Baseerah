@@ -2,37 +2,38 @@ import type React from 'react'
 import { Link } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
-export type MarketingCtaSize = 'default' | 'lg' | 'wide'
+export type MarketingCtaSize = 'sm' | 'default' | 'lg' | 'wide'
+export type MarketingCtaVariant = 'primary' | 'secondary'
 
 export interface MarketingCtaProps extends Omit<React.ComponentPropsWithoutRef<typeof Link>, 'href'> {
   href?: React.ComponentPropsWithoutRef<typeof Link>['href']
   size?: MarketingCtaSize
+  variant?: MarketingCtaVariant
   labelClassName?: string
   onClick?: () => void
 }
 
 const sizeClasses: Record<MarketingCtaSize, string> = {
-  default: 'h-14 min-h-14 w-[230px] max-w-full text-[15px]',
-  lg: 'h-[72px] w-[264px] max-w-full text-[18px]',
-  wide: 'marketing-led-cta-wide h-[71px] w-full shrink-0 text-[17.8875px]',
+  sm: 'min-h-11 px-4 text-[length:var(--text-xs)] sm:text-[length:var(--text-sm)]',
+  default: 'min-h-11 px-6 text-[length:var(--text-sm)]',
+  lg: 'min-h-12 px-7 text-[length:var(--text-md)]',
+  wide: 'min-h-11 w-full px-6 text-[length:var(--text-sm)]',
 }
 
 export function MarketingCta({
   href,
   children,
   size = 'default',
+  variant = 'primary',
   className,
   labelClassName,
   onClick,
   ...props
 }: MarketingCtaProps) {
-  const classes = cn(
-    'marketing-led-cta relative inline-flex items-center justify-center rounded-full font-medium leading-[1.2] text-white transition-transform active:scale-[0.98]',
-    sizeClasses[size],
-    className,
-  )
+  const variantClass = variant === 'secondary' ? 'btn-secondary' : 'btn-primary'
+  const classes = cn(variantClass, sizeClasses[size], className)
   const label = (
-    <span className={cn('marketing-led-cta-label', labelClassName)}>{children}</span>
+    <span className={cn('inline-flex items-center justify-center gap-2', labelClassName)}>{children}</span>
   )
 
   if (onClick) {

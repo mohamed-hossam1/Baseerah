@@ -18,9 +18,9 @@ export default function DecisionCardSummary({ card }: Props) {
   }
 
   const recommendationClass = (rec: string): string => {
-    if (rec === 'nominate') return 'bg-green-50 text-green-700'
-    if (rec === 'hold') return 'bg-amber-50 text-amber-700'
-    return 'bg-rose-50 text-rose-700'
+    if (rec === 'nominate') return 'bg-[var(--color-success-wash)] text-[var(--color-success)]'
+    if (rec === 'hold') return 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]'
+    return 'bg-[var(--color-error-wash)] text-[var(--color-error)]'
   }
 
   const screeningLabel = (status: string): string => {
@@ -30,9 +30,9 @@ export default function DecisionCardSummary({ card }: Props) {
   }
 
   const screeningClass = (status: string): string => {
-    if (status === 'in_progress') return 'bg-amber-50 text-amber-700'
-    if (status === 'completed') return 'bg-green-50 text-green-700'
-    return 'bg-ink-100 text-ink-600'
+    if (status === 'in_progress') return 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]'
+    if (status === 'completed') return 'bg-[var(--color-success-wash)] text-[var(--color-success)]'
+    return 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)]'
   }
 
   return (
@@ -46,12 +46,18 @@ export default function DecisionCardSummary({ card }: Props) {
           <ShieldCheck size={14} />
           {recommendationLabel(card.recommendation)}
         </span>
-        <span data-testid="decision-card-match" className="badge bg-primary-50 text-primary-700">
+        <span
+          data-testid="decision-card-match"
+          className="badge bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)] tabular-nums"
+        >
           <Award size={13} />
           {t('overallMatch')}: {t('matchScore', { score: card.effectiveOverallMatch })}
         </span>
         {card.effectiveOverallMatch !== card.aiOverallMatch && (
-          <span data-testid="decision-card-original-match" className="badge bg-ink-100 text-ink-600">
+          <span
+            data-testid="decision-card-original-match"
+            className="badge bg-[var(--color-paper-2)] text-[var(--color-ink-2)] tabular-nums"
+          >
             {t('originalAiMatch')}: {t('matchScore', { score: card.aiOverallMatch })}
           </span>
         )}
@@ -64,16 +70,16 @@ export default function DecisionCardSummary({ card }: Props) {
         </span>
       </div>
 
-      <p data-testid="decision-card-summary" className="text-sm leading-relaxed text-ink-700">
+      <p data-testid="decision-card-summary" className="text-sm leading-relaxed text-[var(--color-ink-2)]">
         {card.recommendationSummary}
       </p>
 
       <div>
         <h3
           data-testid="decision-card-verified-skills"
-          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-600"
+          className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-ink-2)]"
         >
-          <CheckCircle2 size={13} className="text-green-600" />
+          <CheckCircle2 size={13} className="text-[var(--color-success)]" />
           {t('verifiedSkills')}
         </h3>
         {card.verifiedSkills.length > 0 ? (
@@ -82,27 +88,27 @@ export default function DecisionCardSummary({ card }: Props) {
               <li
                 key={`${skill}-${idx}`}
                 data-testid="decision-card-verified-skill"
-                className="badge bg-green-50 text-green-700"
+                className="badge bg-[var(--color-success-wash)] text-[var(--color-success)]"
               >
                 {skill}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-xs text-ink-400">{t('noVerifiedSkills')}</p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">{t('noVerifiedSkills')}</p>
         )}
       </div>
 
       <div>
         <h3
           data-testid="decision-card-open-risks"
-          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-600"
+          className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-ink-2)]"
         >
-          <ShieldAlert size={13} className="text-amber-600" />
+          <ShieldAlert size={13} className="text-[var(--color-warning)]" />
           {t('openRisks')}
         </h3>
         {card.openRisks.length > 0 ? (
-          <ul className="mt-1.5 list-inside list-disc space-y-1 text-xs text-amber-800">
+          <ul className="mt-1.5 list-inside list-disc space-y-1 text-xs text-[var(--color-ink-2)]">
             {card.openRisks.map((risk, idx) => (
               <li key={`${risk}-${idx}`} data-testid="decision-card-open-risk">
                 {risk}
@@ -110,19 +116,19 @@ export default function DecisionCardSummary({ card }: Props) {
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-xs text-ink-400">{t('noOpenRisks')}</p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">{t('noOpenRisks')}</p>
         )}
       </div>
 
       {card.hrNotes && card.hrNotes.trim().length > 0 && (
         <div>
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-600">
+          <h3 className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-ink-2)]">
             <ClipboardList size={13} />
             {t('callNotes')}
           </h3>
           <p
             data-testid="decision-card-hr-notes"
-            className="mt-1.5 whitespace-pre-wrap rounded-xl bg-ink-50 p-2.5 text-xs leading-relaxed text-ink-700"
+            className="mt-1.5 whitespace-pre-wrap rounded-[var(--radius-input)] bg-[var(--color-paper-2)] p-2.5 text-xs leading-relaxed text-[var(--color-ink-2)]"
           >
             {card.hrNotes}
           </p>

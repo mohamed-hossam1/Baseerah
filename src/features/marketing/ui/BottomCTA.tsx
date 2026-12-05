@@ -1,85 +1,32 @@
 'use client'
 
-import { useRef } from 'react'
 import { useTranslate } from '@/context/I18nContext'
 import { ROUTES } from '@/shared/routes'
-import { interpolate, useScrollScene } from '@/shared/ui/motion/use-scroll-scene'
 import { MarketingCta } from './MarketingCta'
-import BrandOutline from './BrandOutline'
-import { StatusPill } from './mocks'
+import DemoCta from './DemoCta'
 
 export default function BottomCTA({ isAuthenticated = false }: { isAuthenticated?: boolean } = {}) {
   const t = useTranslate()
-  const root = useRef<HTMLElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  const screen = useRef<HTMLDivElement>(null)
-  const outline = useRef<HTMLDivElement>(null)
-
-  useScrollScene(root, (progress, reducedMotion) => {
-    if (reducedMotion) {
-      ;[panel.current, screen.current].forEach((element) => element?.removeAttribute('style'))
-      if (outline.current) {
-        outline.current.style.transform = 'translate3d(-50%, 0, 0)'
-        outline.current.style.opacity = '1'
-      }
-      return
-    }
-    if (panel.current) {
-      panel.current.style.transform = `translate3d(0, ${interpolate(progress, [0, 0.45, 1], [80, 0, -20])}px, 0)`
-    }
-    if (screen.current) {
-      const y = interpolate(progress, [0, 0.55, 1], [220, 25, -15])
-      const rotate = interpolate(progress, [0, 0.55, 1], [18, 8, 3])
-      screen.current.style.transform = `translate3d(0, ${y}px, 0) rotateX(${rotate}deg)`
-    }
-    if (outline.current) {
-      const y = interpolate(progress, [0.02, 0.42, 1], [180, -15, -25])
-      outline.current.style.transform = `translate3d(-50%, ${y}px, 0)`
-      outline.current.style.opacity = String(interpolate(progress, [0.04, 0.32, 1], [0, 1, 1]))
-    }
-  }, { mode: 'cover' })
 
   return (
-    <section ref={root} className="marketing-closing-scene relative w-full overflow-x-clip bg-cosmic-card px-4 pb-16 text-center sm:px-6 lg:px-8">
-      <div
-        ref={outline}
-        aria-hidden="true"
-        dir="ltr"
-        className="marketing-closing-wordmark pointer-events-none absolute left-1/2 top-[clamp(2rem,4.5vw,4rem)] z-0 w-[min(92vw,1400px)] opacity-0"
-      >
-        <BrandOutline />
-      </div>
-      <div
-        ref={panel}
-        className="bottom-cta-panel-bg relative z-10 mx-auto min-h-[620px] sm:min-h-[760px] max-w-[1500px] overflow-hidden rounded-[38px] border border-stage-muted/20 px-4 pb-[280px] pt-12 sm:px-5 sm:pb-[360px] sm:pt-20 shadow-[0_40px_100px_rgba(0,0,0,.45)] sm:rounded-[50px]"
-      >
-        <div className="relative z-20 mx-auto max-w-4xl">
-          <h2 className="[text-wrap:balance] text-[clamp(2rem,1rem+3.7vw,5.1rem)] font-normal leading-[1.02] tracking-[-.045em] text-white">{t('lpCtaTitle1')}<br />{t('lpCtaTitle2')}</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-stage-muted sm:text-base">{t('lpCtaDesc')}</p>
-          <MarketingCta
-            href={isAuthenticated ? ROUTES.APP.WORKSPACE : ROUTES.MARKETING.PROCESS}
-            size="default"
-            className="mt-8"
-          >
-            {isAuthenticated ? t('lpNavDashboard') : t('lpF1SeeCta')}
-          </MarketingCta>
-        </div>
-        <div className="pointer-events-none absolute inset-x-[8%] bottom-[-3%] h-[240px] sm:h-[340px] [perspective:1300px]">
-          <div ref={screen} className="h-full origin-bottom overflow-hidden rounded-[28px] border border-white/15 bg-cosmic-card p-2 shadow-[0_-20px_80px_rgba(84,41,224,.38)] [transform-style:preserve-3d] will-change-transform">
-            <div className="h-full rounded-[20px] border border-white/10 bg-cosmic-raised/60 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold text-white">{t('lpTermDecisionCard')}</span>
-                <StatusPill tone="demonstrated">{t('lpPFMatch', { score: 92 })}</StatusPill>
-              </div>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {[t('lpTermDemonstrated'), t('lpTermClaimed'), t('lpTermOpenRisk')].map((label, idx) => (
-                  <div key={label} className="rounded-lg bg-cosmic-card p-2">
-                    <div className="text-[9px] uppercase tracking-wide text-stage-subtle">{label}</div>
-                    <div className="text-[15px] font-semibold text-white">{[6, 2, 1][idx]}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
+    <section className="w-full bg-[var(--color-graphite)] py-12 text-[var(--color-graphite-ink)] sm:py-16">
+      <div className="container">
+        <div className="flex flex-col justify-between gap-6 rounded-[var(--radius-card)] border border-[var(--color-graphite-2)] bg-[var(--color-graphite-2)]/40 p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10">
+          <div className="min-w-0">
+            <h2 className="font-[family-name:var(--font-display)] text-[length:var(--text-section)] font-semibold leading-[1.08] text-[var(--color-graphite-ink)]">
+              {t('lpCtaTitle1')} {t('lpCtaTitle2')}
+            </h2>
+            <p className="mt-3 max-w-[48ch] text-[length:var(--text-sm)] leading-[1.6] text-[var(--color-graphite-muted)] sm:text-[length:var(--text-md)]">
+              {t('lpCtaDesc')}
+            </p>
+          </div>
+
+          <div className="shrink-0">
+            {isAuthenticated ? (
+              <MarketingCta href={ROUTES.APP.WORKSPACE}>{t('lpNavDashboard')}</MarketingCta>
+            ) : (
+              <DemoCta />
+            )}
           </div>
         </div>
       </div>

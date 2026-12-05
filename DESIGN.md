@@ -16,6 +16,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
   --color-ink: oklch(21% 0.028 262); --color-ink-2: oklch(36% 0.022 260); --color-muted: oklch(50% 0.018 258);
   --color-rule: oklch(90% 0.009 252); --color-rule-2: oklch(83% 0.012 252);
   --color-accent: oklch(52% 0.19 258); --color-accent-ink: oklch(98.6% 0.005 250); --color-focus: oklch(52% 0.19 258);
+  --color-error: oklch(50% 0.19 27); --color-success: oklch(46% 0.12 150); --color-warning: oklch(47% 0.13 68);
   --font-display: 'Familjen Grotesk', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-arabic: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;

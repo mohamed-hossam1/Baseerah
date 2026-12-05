@@ -104,35 +104,35 @@ interface StepItem {
 
 function Stepper({ steps, current, onSelect }: { steps: StepItem[]; current: number; onSelect: (n: number) => void }) {
   return (
-    <div className="sleek-scrollbar flex items-center gap-1 overflow-x-auto rounded-2xl border border-ink-200 bg-white p-1.5">
+    <div className="sleek-scrollbar flex items-center gap-1 overflow-x-auto rounded-[var(--radius-card)] border border-[var(--color-rule)] bg-[var(--color-paper)] p-1">
       {steps.map((step, index) => (
         <div key={step.n} className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => onSelect(step.n)}
             aria-current={current === step.n ? 'step' : undefined}
-            className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
+            className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-input)] px-3 py-2 text-xs font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] ${
               current === step.n
-                ? 'bg-primary-600 text-white shadow-lift'
+                ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)] shadow-[var(--shadow-key-accent)]'
                 : step.done
-                  ? 'text-primary-700 hover:bg-primary-50'
-                  : 'text-ink-500 hover:bg-ink-50'
+                  ? 'text-[var(--color-accent-deep)] hover:bg-[var(--color-accent-wash)]'
+                  : 'text-[var(--color-muted)] hover:bg-[var(--color-paper-2)]'
             }`}
           >
             <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
+              className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
                 current === step.n
-                  ? 'bg-white/20 text-white'
+                  ? 'bg-[var(--color-accent-deep)] text-[var(--color-accent-ink)]'
                   : step.done
-                    ? 'bg-primary-100 text-primary-700'
-                    : 'bg-ink-100 text-ink-500'
+                    ? 'bg-[var(--color-success-wash)] text-[var(--color-success)]'
+                    : 'bg-[var(--color-paper-2)] text-[var(--color-muted)]'
               }`}
             >
               {step.done && current !== step.n ? <Check size={13} /> : step.n}
             </span>
             <span className="whitespace-nowrap">{step.label}</span>
           </button>
-          {index < steps.length - 1 && <span className="mx-0.5 h-px w-4 shrink-0 bg-ink-200" />}
+          {index < steps.length - 1 && <span className="mx-0.5 h-px w-4 shrink-0 bg-[var(--color-rule)]" />}
         </div>
       ))}
     </div>
@@ -169,6 +169,14 @@ export default function JobDetailView({
   const [evaluatingAll, setEvaluatingAll] = useState(false)
   const [togglingShortlistIds, setTogglingShortlistIds] = useState<Record<string, boolean>>({})
   const [deletingIds, setDeletingIds] = useState<Record<string, boolean>>({})
+  const [editingContactId, setEditingContactId] = useState<string | null>(null)
+  const [savingContactId, setSavingContactId] = useState<string | null>(null)
+  const [contactDraft, setContactDraft] = useState({
+    contactName: '',
+    contactEmail: '',
+    contactPhone: '',
+    contactLinkedin: '',
+  })
 
   const [compareSelected, setCompareSelected] = useState<string[]>([])
   const [compareLimitHit, setCompareLimitHit] = useState(false)
@@ -371,6 +379,52 @@ export default function JobDetailView({
     setCriteria((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)))
   }
 
+  const startEditContact = (candidate: SerializedCandidate) => {
+    setEditingContactId(candidate.id)
+    setContactDraft({
+      contactName: candidate.contactName ?? '',
+      contactEmail: candidate.contactEmail ?? '',
+      contactPhone: candidate.contactPhone ?? '',
+      contactLinkedin: candidate.contactLinkedin ?? '',
+    })
+  }
+
+  const cancelEditContact = () => {
+    setEditingContactId(null)
+    setContactDraft({
+      contactName: '',
+      contactEmail: '',
+      contactPhone: '',
+      contactLinkedin: '',
+    })
+  }
+
+  const saveCandidateContact = async (candidateId: string) => {
+    if (savingContactId) return
+    setSavingContactId(candidateId)
+    setError(null)
+    try {
+      const res = await fetch(`/api/jobs/${job.id}/candidates/${candidateId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contactName: contactDraft.contactName.trim() || null,
+          contactEmail: contactDraft.contactEmail.trim() || null,
+          contactPhone: contactDraft.contactPhone.trim() || null,
+          contactLinkedin: contactDraft.contactLinkedin.trim() || null,
+        }),
+      })
+      if (!res.ok) throw new Error('save contact failed')
+      const data = (await res.json()) as { ok: boolean; candidate: SerializedCandidate }
+      setCandidates((prev) => prev.map((c) => (c.id === candidateId ? data.candidate : c)))
+      cancelEditContact()
+    } catch {
+      setError(t('errorGeneric'))
+    } finally {
+      setSavingContactId(null)
+    }
+  }
+
   const addCriterion = () => {
     setCriteria((prev) => [
       ...prev,
@@ -463,9 +517,9 @@ export default function JobDetailView({
   }
 
   const screeningBadgeClass = (status: ScreeningUiStatus): string => {
-    if (status === 'in_progress') return 'bg-amber-50 text-amber-700'
-    if (status === 'completed') return 'bg-green-50 text-green-700'
-    return 'bg-ink-100 text-ink-600'
+    if (status === 'in_progress') return 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]'
+    if (status === 'completed') return 'bg-[var(--color-success-wash)] text-[var(--color-success)]'
+    return 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)]'
   }
 
   const openScreeningCall = (candidateId: string) => {
@@ -559,6 +613,10 @@ export default function JobDetailView({
         duplicateOfCandidateId: null,
         rawTextLength: null,
         blindText: null,
+        contactName: null,
+        contactEmail: null,
+        contactPhone: null,
+        contactLinkedin: null,
         redactionStats: { count: 0, categories: [] },
         storagePath: '',
         consentConfirmed: true,
@@ -644,12 +702,12 @@ export default function JobDetailView({
   ]
 
   return (
-    <AppShell email={email}>
+    <AppShell email={email} jobTitle={job.title}>
       <div className="workspace-page">
         <div className="mx-auto w-full max-w-5xl">
           <div className="flex flex-col gap-3">
-            <Link href="/workspace" className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-primary-600">
-              <ArrowLeft size={14} className="rtl:rotate-180" />
+            <Link href="/workspace" className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-accent)]">
+              <ArrowLeft size={14} className="rtl:-scale-x-100" />
               {t('backToWorkspace')}
             </Link>
 
@@ -657,18 +715,18 @@ export default function JobDetailView({
               <div className="min-w-0">
                 <h1 className="workspace-heading truncate">{job.title}</h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="badge bg-ink-100 text-ink-600">
+                  <span className="badge bg-[var(--color-paper-2)] text-[var(--color-ink-2)]">
                     <Languages size={12} />
                     {t('generationLanguage')}: {languageLabel}
                   </span>
                   {isApproved ? (
-                    <span data-testid="approved-badge" className="badge bg-green-50 text-green-700">
+                    <span data-testid="approved-badge" className="badge bg-[var(--color-success-wash)] text-[var(--color-success)]">
                       <ShieldCheck size={13} />
                       {t('approvedBadge')}
                       {job.approvedMatrixVersion ? ` · ${t('versionLabel', { version: job.approvedMatrixVersion })}` : ''}
                     </span>
                   ) : (
-                    <span className="badge bg-amber-50 text-amber-700">{t('jobStatusDraft')}</span>
+                    <span className="badge bg-[var(--color-warning-wash)] text-[var(--color-warning)]">{t('jobStatusDraft')}</span>
                   )}
                 </div>
               </div>
@@ -677,7 +735,7 @@ export default function JobDetailView({
             <Stepper steps={steps} current={currentStep} onSelect={setCurrentStep} />
 
             {error && (
-              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+              <p role="alert" className="rounded-[var(--radius-input)] border border-[var(--color-error)] bg-[var(--color-error-wash)] px-4 py-2 text-sm text-[var(--color-error)]">
                 {error}
               </p>
             )}
@@ -685,27 +743,27 @@ export default function JobDetailView({
             {currentStep === 1 && (
               <section className="card flex flex-col p-4">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-accent-wash)] text-[var(--color-accent)]">
                     <Link2 size={17} />
                   </span>
                   <div>
-                    <h2 className="text-sm font-semibold text-ink-900">{t('managerIntakeTitle')}</h2>
-                    <p className="text-xs text-ink-500">{t('stepRoleHint')}</p>
+                    <h2 className="text-sm font-semibold text-[var(--color-ink)]">{t('managerIntakeTitle')}</h2>
+                    <p className="text-xs text-[var(--color-muted)]">{t('stepRoleHint')}</p>
                   </div>
                 </div>
 
-                <p className="mt-3 text-xs leading-relaxed text-ink-500">{t('managerChatIntro')}</p>
+                <p className="mt-3 text-xs leading-relaxed text-[var(--color-muted)]">{t('managerChatIntro')}</p>
 
                 {managerUrl ? (
                   <div className="mt-3">
-                    <label className="text-xs font-semibold text-ink-700">{t('managerIntakeLinkLabel')}</label>
+                    <label className="text-xs font-semibold text-[var(--color-ink-2)]">{t('managerIntakeLinkLabel')}</label>
                     <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
                       <input
                         data-testid="manager-link"
                         readOnly
                         value={managerUrl}
                         aria-label={t('managerIntakeLinkLabel')}
-                        className="input-field flex-1 bg-ink-50 text-xs"
+                        className="input-field flex-1 bg-[var(--color-paper-2)] text-xs"
                       />
                       <button type="button" onClick={copyManagerLink} disabled={copying} className="btn-secondary">
                         {copying ? <Loader2 size={15} className="animate-spin" /> : <Copy size={15} />}
@@ -717,17 +775,17 @@ export default function JobDetailView({
                         data-testid="manager-status"
                         className={`badge ${
                           managerForm?.status === 'completed'
-                            ? 'bg-green-50 text-green-700'
+                            ? 'bg-[var(--color-success-wash)] text-[var(--color-success)]'
                             : managerForm?.status === 'skipped_with_assumptions'
-                              ? 'bg-ink-100 text-ink-600'
-                              : 'bg-amber-50 text-amber-700'
+                              ? 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)]'
+                              : 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]'
                         }`}
                       >
                         {managerStatusLabel}
                       </span>
                     </div>
                     {managerForm?.status === 'completed' && (
-                      <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-green-50 px-4 py-2 text-xs font-medium text-green-700">
+                      <p className="mt-3 flex items-center gap-1.5 rounded-[var(--radius-input)] bg-[var(--color-success-wash)] px-4 py-2 text-xs font-medium text-[var(--color-success)]">
                         <Check size={14} />
                         {t('managerChatCompletedNote')}
                       </p>
@@ -753,8 +811,8 @@ export default function JobDetailView({
 
               <section className="card flex flex-col p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-ink-900">{t('jobDescription')}</h2>
-                  <button type="button" onClick={saveJd} disabled={savingJd} className="btn-secondary min-h-8 px-3 py-1 text-xs">
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">{t('jobDescription')}</h2>
+                  <button type="button" onClick={saveJd} disabled={savingJd} className="btn-secondary min-h-11 px-3 py-1 text-xs">
                     {savingJd ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                     {t('saveJd')}
                   </button>
@@ -769,16 +827,16 @@ export default function JobDetailView({
                   className="input-field mt-3 min-h-56 flex-1 resize-y leading-relaxed"
                 />
 
-                <label className="mt-3 flex items-start gap-2.5 rounded-xl border border-ink-200 bg-ink-50 p-3">
+                <label className="mt-3 flex items-start gap-2.5 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3">
                   <input
                     type="checkbox"
                     checked={aiDisclosure}
                     onChange={(e) => setAiDisclosure(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-ink-300 text-primary-600 focus:ring-primary-400"
+                    className="mt-0.5 h-4 w-4 rounded border-[var(--color-rule-2)] text-[var(--color-accent)] focus:ring-[var(--color-accent)]"
                   />
                   <span>
-                    <span className="block text-xs font-semibold text-ink-800">{t('aiDisclosureLabel')}</span>
-                    <span className="mt-0.5 block text-xs text-ink-500">{t('aiDisclosureHint')}</span>
+                    <span className="block text-xs font-semibold text-[var(--color-ink)]">{t('aiDisclosureLabel')}</span>
+                    <span className="mt-0.5 block text-xs text-[var(--color-muted)]">{t('aiDisclosureHint')}</span>
                   </span>
                 </label>
               </section>
@@ -786,8 +844,8 @@ export default function JobDetailView({
             <section className="card p-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-ink-900">{t('evaluationMatrix')}</h2>
-                  <p className="text-xs text-ink-500">
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">{t('evaluationMatrix')}</h2>
+                  <p className="text-xs text-[var(--color-muted)]">
                     {matrix ? t('versionLabel', { version: matrix.version }) : t('matrixEmpty')}
                     {criteria.length > 0 ? ` · ${t('criteriaCount', { count: criteria.length })}` : ''}
                     {criteria.length > 0 ? ` · ${t('totalWeight', { weight: totalWeight })}` : ''}
@@ -813,17 +871,17 @@ export default function JobDetailView({
 
               <div className="mt-4 space-y-3">
                 {criteria.length === 0 ? (
-                  <p className="rounded-xl bg-ink-50 px-4 py-8 text-center text-sm text-ink-400">{t('matrixEmpty')}</p>
+                  <p className="rounded-[var(--radius-input)] bg-[var(--color-paper-2)] px-4 py-8 text-center text-sm text-[var(--color-muted)]">{t('matrixEmpty')}</p>
                 ) : (
                   criteria.map((criterion, index) => (
                     <div
                       key={criterion.id}
                       data-testid="criterion-row"
-                      className="rounded-xl border border-ink-200 bg-white p-3"
+                      className="rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                         <div className="flex shrink-0 items-center gap-1">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-50 text-xs font-semibold text-primary-600">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-[var(--radius-input)] bg-[var(--color-accent-wash)] text-xs font-semibold text-[var(--color-accent)] tabular-nums">
                             {index + 1}
                           </span>
                           <div className="flex flex-col">
@@ -832,7 +890,7 @@ export default function JobDetailView({
                               aria-label={t('moveUp')}
                               onClick={() => move(index, -1)}
                               disabled={index === 0}
-                              className="rounded p-0.5 text-ink-400 hover:text-primary-600 disabled:opacity-30"
+                              className="flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-input)] text-[var(--color-muted)] transition-[color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-accent)] disabled:opacity-30"
                             >
                               <ChevronUp size={14} />
                             </button>
@@ -841,7 +899,7 @@ export default function JobDetailView({
                               aria-label={t('moveDown')}
                               onClick={() => move(index, 1)}
                               disabled={index === criteria.length - 1}
-                              className="rounded p-0.5 text-ink-400 hover:text-primary-600 disabled:opacity-30"
+                              className="flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-input)] text-[var(--color-muted)] transition-[color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-accent)] disabled:opacity-30"
                             >
                               <ChevronDown size={14} />
                             </button>
@@ -891,7 +949,7 @@ export default function JobDetailView({
                           type="button"
                           aria-label={t('remove')}
                           onClick={() => removeCriterion(criterion.id)}
-                          className="self-start rounded-lg border border-red-200 p-2 text-red-500 transition hover:bg-red-50"
+                          className="flex min-h-11 min-w-11 items-center justify-center self-start rounded-[var(--radius-input)] border border-[var(--color-error)] p-2 text-[var(--color-error)] transition-[background-color,color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-error-wash)]"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -907,7 +965,7 @@ export default function JobDetailView({
               </button>
 
               {isApproved && (
-                <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-green-50 px-4 py-2 text-xs font-medium text-green-700">
+                <p className="mt-3 flex items-center gap-1.5 rounded-[var(--radius-input)] bg-[var(--color-success-wash)] px-4 py-2 text-xs font-medium text-[var(--color-success)]">
                   <Check size={14} />
                   {t('matrixApprovedNote')}
                 </p>
@@ -919,19 +977,19 @@ export default function JobDetailView({
             {currentStep === 3 && (
             <section data-testid="cv-upload-section" className="card p-4">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-accent-wash)] text-[var(--color-accent)]">
                   <ShieldOff size={19} />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-ink-900">{t('cvUploadTitle')}</h2>
-                  <p className="mt-0.5 text-xs text-ink-500">{t('cvUploadSubtitle')}</p>
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">{t('cvUploadTitle')}</h2>
+                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">{t('cvUploadSubtitle')}</p>
                 </div>
               </div>
 
               {!isApproved && (
                 <p
                   data-testid="cv-matrix-notice"
-                  className="mt-3 flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-800"
+                  className="mt-3 flex items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-warning)] bg-[var(--color-warning-wash)] px-4 py-2 text-xs font-medium text-[var(--color-warning)]"
                 >
                   <AlertTriangle size={14} />
                   {t('cvMatrixNotApproved')}
@@ -939,8 +997,8 @@ export default function JobDetailView({
               )}
 
               <label
-                className={`mt-3 flex items-start gap-2.5 rounded-xl border p-3 ${
-                  isApproved ? 'border-ink-200 bg-ink-50' : 'border-ink-200 bg-ink-50 opacity-60'
+                className={`mt-3 flex items-start gap-2.5 rounded-[var(--radius-input)] border p-3 ${
+                  isApproved ? 'border-[var(--color-rule)] bg-[var(--color-paper-2)]' : 'border-[var(--color-rule)] bg-[var(--color-paper-2)] opacity-60'
                 }`}
               >
                 <input
@@ -949,11 +1007,11 @@ export default function JobDetailView({
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
                   disabled={!isApproved}
-                  className="mt-0.5 h-4 w-4 rounded border-ink-300 text-primary-600 focus:ring-primary-400"
+                  className="mt-0.5 h-4 w-4 rounded border-[var(--color-rule-2)] text-[var(--color-accent)] focus:ring-[var(--color-accent)]"
                 />
                 <span>
-                  <span className="block text-xs font-semibold text-ink-800">{t('cvConsentLabel')}</span>
-                  <span className="mt-0.5 block text-xs text-ink-500">{t('cvConsentHint')}</span>
+                  <span className="block text-xs font-semibold text-[var(--color-ink)]">{t('cvConsentLabel')}</span>
+                  <span className="mt-0.5 block text-xs text-[var(--color-muted)]">{t('cvConsentHint')}</span>
                 </span>
               </label>
 
@@ -978,7 +1036,7 @@ export default function JobDetailView({
                   }}
                   className="sr-only"
                 />
-                <p className="mt-1.5 text-xs text-ink-400">{t('cvDropHint')}</p>
+                <p className="mt-1.5 text-xs text-[var(--color-muted)]">{t('cvDropHint')}</p>
               </div>
 
               {isApproved && readyCount > 0 && (
@@ -1001,32 +1059,32 @@ export default function JobDetailView({
             {currentStep === 4 && (
             <section data-testid="cv-upload-section" className="card p-4">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-accent-wash)] text-[var(--color-accent)]">
                   <Award size={19} />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-ink-900">{t('stepCandidates')}</h2>
-                  <p className="mt-0.5 text-xs text-ink-500">{t('stepCandidatesHint')}</p>
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">{t('stepCandidates')}</h2>
+                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">{t('stepCandidatesHint')}</p>
                 </div>
               </div>
 
               {evaluatedCount > 0 && (
                 <section
                   data-testid="shareable-shortlist-bar"
-                  className="mt-4 flex flex-col gap-3 rounded-xl border border-primary-200 bg-primary-50/50 p-3.5"
+                  className="mt-4 flex flex-col gap-3 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-accent-wash)] p-3.5"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink-900">
-                        <Link2 size={15} className="text-primary-600" />
+                      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)]">
+                        <Link2 size={15} className="text-[var(--color-accent)]" />
                         {t('shortlistBarTitle')}
                         {shortlistedCount > 0 && (
-                          <span data-testid="shortlisted-count-badge" className="badge bg-primary-100 text-primary-700">
+                          <span data-testid="shortlisted-count-badge" className="badge bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)]">
                             {t('shortlistedCount', { count: shortlistedCount })}
                           </span>
                         )}
                       </h3>
-                      <p className="mt-0.5 text-xs text-ink-500">{t('shortlistBarDesc')}</p>
+                      <p className="mt-0.5 text-xs text-[var(--color-muted)]">{t('shortlistBarDesc')}</p>
                     </div>
                     <button
                       type="button"
@@ -1041,21 +1099,21 @@ export default function JobDetailView({
                   </div>
 
                   {shortlistedCount === 0 && (
-                    <p data-testid="shortlist-empty-hint" className="text-xs text-amber-700">
+                    <p data-testid="shortlist-empty-hint" className="text-xs text-[var(--color-warning)]">
                       {t('noShortlistedHint')}
                     </p>
                   )}
 
                   {shortlistUrl && (
                     <div>
-                      <label className="text-xs font-semibold text-ink-700">{t('shortlistLinkLabel')}</label>
+                      <label className="text-xs font-semibold text-[var(--color-ink-2)]">{t('shortlistLinkLabel')}</label>
                       <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
                         <input
                           data-testid="shortlist-link"
                           readOnly
                           value={shortlistUrl}
                           aria-label={t('shortlistLinkLabel')}
-                          className="input-field flex-1 bg-white text-xs"
+                          className="input-field flex-1 bg-[var(--color-paper)] text-xs"
                         />
                         <button
                           type="button"
@@ -1079,7 +1137,7 @@ export default function JobDetailView({
                     type="button"
                     onClick={() => setShowAdvanced((v) => !v)}
                     aria-expanded={showAdvanced}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink-600 transition hover:bg-ink-50"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-ink-2)] transition-[background-color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)]"
                   >
                     <span className="flex items-center gap-1.5">
                       <Columns3 size={14} />
@@ -1090,19 +1148,19 @@ export default function JobDetailView({
                   {showAdvanced && (
                     <div
                       data-testid="compare-toolbar"
-                      className="mt-2 flex flex-col gap-2 rounded-xl border border-ink-200 bg-ink-50 p-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="mt-2 flex flex-col gap-2 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 flex-col gap-1">
-                        <span data-testid="compare-count" className="text-xs font-semibold text-ink-800">
+                        <span data-testid="compare-count" className="text-xs font-semibold text-[var(--color-ink)]">
                           {t('compareSelectedCount', { selected: compareSelected.length, max: MAX_COMPARE })}
                         </span>
                         {compareSelected.length < MIN_COMPARE && (
-                          <span data-testid="compare-min-hint" className="text-xs text-ink-500">
+                          <span data-testid="compare-min-hint" className="text-xs text-[var(--color-muted)]">
                             {t('compareMinHint', { min: MIN_COMPARE })}
                           </span>
                         )}
                         {compareLimitHit && (
-                          <span data-testid="compare-max-hint" role="alert" className="text-xs font-medium text-red-600">
+                          <span data-testid="compare-max-hint" role="alert" className="text-xs font-medium text-[var(--color-error)]">
                             {t('compareMaxHint', { max: MAX_COMPARE })}
                           </span>
                         )}
@@ -1123,7 +1181,7 @@ export default function JobDetailView({
               )}
 
               {candidates.some((c) => c.status === 'analyzing') && (
-                <p data-testid="analyzing-hint" className="mt-4 flex items-center gap-1.5 text-xs text-ink-500">
+                <p data-testid="analyzing-hint" className="mt-4 flex items-center gap-1.5 text-xs text-[var(--color-muted)]">
                   <Loader2 size={13} className="animate-spin" />
                   {t('cvAnalyzingHint')}
                 </p>
@@ -1131,17 +1189,17 @@ export default function JobDetailView({
 
               <div className="mt-4 space-y-2">
                 {candidates.length === 0 ? (
-                  <p className="rounded-xl bg-ink-50 px-4 py-6 text-center text-sm text-ink-400">{t('cvEmpty')}</p>
+                  <p className="rounded-[var(--radius-input)] bg-[var(--color-paper-2)] px-4 py-6 text-center text-sm text-[var(--color-muted)]">{t('cvEmpty')}</p>
                 ) : (
                   orderedCandidates.map((candidate) => {
                     const status = candidateStatus(candidate)
                     const statusConfig = {
-                      parsing: { label: t('cvStatusParsing'), className: 'bg-ink-100 text-ink-600', icon: Loader2 },
-                      ready: { label: t('cvStatusReady'), className: 'bg-green-50 text-green-700', icon: CheckCircle2 },
-                      analyzing: { label: t('cvStatusAnalyzing'), className: 'bg-primary-50 text-primary-700', icon: Loader2 },
-                      done: { label: t('cvStatusDone'), className: 'bg-green-50 text-green-700', icon: CheckCircle2 },
-                      duplicate: { label: t('cvStatusDuplicate'), className: 'bg-amber-50 text-amber-700', icon: Copy },
-                      error: { label: t('cvStatusError'), className: 'bg-red-50 text-red-700', icon: XCircle },
+                      parsing: { label: t('cvStatusParsing'), className: 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)]', icon: Loader2 },
+                      ready: { label: t('cvStatusReady'), className: 'bg-[var(--color-success-wash)] text-[var(--color-success)]', icon: CheckCircle2 },
+                      analyzing: { label: t('cvStatusAnalyzing'), className: 'bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)]', icon: Loader2 },
+                      done: { label: t('cvStatusDone'), className: 'bg-[var(--color-success-wash)] text-[var(--color-success)]', icon: CheckCircle2 },
+                      duplicate: { label: t('cvStatusDuplicate'), className: 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]', icon: Copy },
+                      error: { label: t('cvStatusError'), className: 'bg-[var(--color-error-wash)] text-[var(--color-error)]', icon: XCircle },
                     }[status]
                     const StatusIcon = statusConfig.icon
                     const isExpanded = Boolean(expanded[candidate.id])
@@ -1152,9 +1210,9 @@ export default function JobDetailView({
                     const counts = evidenceCounts(candidate)
                     const evidenceBadge = (level: 'Demonstrated' | 'Claimed' | 'Not found') => {
                       const config = {
-                        Demonstrated: { label: t('evidenceLevelDemonstrated'), className: 'bg-green-50 text-green-700' },
-                        Claimed: { label: t('evidenceLevelClaimed'), className: 'bg-amber-50 text-amber-700' },
-                        'Not found': { label: t('evidenceLevelNotFound'), className: 'bg-ink-100 text-ink-500' },
+                        Demonstrated: { label: t('evidenceLevelDemonstrated'), className: 'bg-[var(--color-success-wash)] text-[var(--color-success)]' },
+                        Claimed: { label: t('evidenceLevelClaimed'), className: 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]' },
+                        'Not found': { label: t('evidenceLevelNotFound'), className: 'bg-[var(--color-error-wash)] text-[var(--color-error)]' },
                       }[level]
                       return (
                         <span data-testid="evidence-level" data-level={level} className={`badge ${config.className}`}>
@@ -1167,7 +1225,7 @@ export default function JobDetailView({
                         key={candidate.id}
                         data-testid="candidate-card"
                         data-status={status}
-                        className="rounded-xl border border-ink-200 bg-white p-3"
+                        className="rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3"
                       >
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div className="flex min-w-0 items-center gap-2">
@@ -1178,21 +1236,21 @@ export default function JobDetailView({
                                 checked={compareSelected.includes(candidate.id)}
                                 onChange={() => toggleCompare(candidate.id)}
                                 aria-label={t('compareSelectLabel')}
-                                className="h-4 w-4 shrink-0 rounded border-ink-300 text-primary-600 focus:ring-primary-400"
+                                className="h-4 w-4 shrink-0 rounded border-[var(--color-rule-2)] text-[var(--color-accent)] focus:ring-[var(--color-accent)]"
                               />
                             ) : null}
                             {rank ? (
-                              <span data-testid="candidate-rank" className="badge bg-primary-600 text-white">
+                              <span data-testid="candidate-rank" className="badge bg-[var(--color-accent)] text-[var(--color-accent-ink)] tabular-nums">
                                 <Award size={13} />
                                 {t('rankLabel', { rank })}
                               </span>
                             ) : null}
-                            <FileText size={16} className="shrink-0 text-ink-400" />
-                            <span className="truncate text-sm font-medium text-ink-800">{candidate.fileName}</span>
+                            <FileText size={16} className="shrink-0 text-[var(--color-muted)]" />
+                            <span className="truncate text-sm font-medium text-[var(--color-ink)]">{candidate.fileName}</span>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
                             {assessment && (
-                              <span data-testid="candidate-match" className="badge bg-primary-50 text-primary-700">
+                              <span data-testid="candidate-match" className="badge bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)] tabular-nums">
                                 {t('overallMatch')}: {t('matchScore', { score: assessment.effectiveOverallMatch })}
                               </span>
                             )}
@@ -1211,7 +1269,7 @@ export default function JobDetailView({
                                 disabled={Boolean(deletingIds[candidate.id])}
                                 aria-label={t('deleteCandidate')}
                                 title={t('deleteCandidate')}
-                                className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-input)] text-[var(--color-muted)] transition-[background-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-error-wash)] hover:text-[var(--color-error)] disabled:opacity-50"
                               >
                                 {deletingIds[candidate.id] ? (
                                   <Loader2 size={14} className="animate-spin" />
@@ -1226,7 +1284,7 @@ export default function JobDetailView({
                         {assessment && assessment.missingMustHaves.length > 0 && (
                           <p
                             data-testid="candidate-missing-must-have"
-                            className="mt-2 flex items-start gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700"
+                            className="mt-2 flex items-start gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-error)] bg-[var(--color-error-wash)] px-3 py-1.5 text-xs font-medium text-[var(--color-error)]"
                           >
                             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                             <span>
@@ -1237,10 +1295,10 @@ export default function JobDetailView({
                         )}
 
                         {status === 'duplicate' && (
-                          <p className="mt-2 text-xs text-amber-700">{t('cvErrorDuplicate')}</p>
+                          <p className="mt-2 text-xs text-[var(--color-warning)]">{t('cvErrorDuplicate')}</p>
                         )}
                         {status === 'error' && !candidate.isDuplicate && (
-                          <p className="mt-2 text-xs text-red-600">
+                          <p className="mt-2 text-xs text-[var(--color-error)]">
                             {candidateErrorLabel(candidate)}
                           </p>
                         )}
@@ -1255,18 +1313,29 @@ export default function JobDetailView({
                               onClick={() => evaluateCandidate(candidate.id)}
                               disabled={isEvaluating || evaluatingAll || !isApproved}
                               title={!isApproved ? t('cvMatrixNotApproved') : undefined}
-                              className="btn-secondary min-h-8 px-3 py-1 text-xs"
+                              className="btn-secondary min-h-11 px-3 py-1 text-xs"
                             >
                               {isEvaluating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                               {status === 'ready' ? t('evaluateCta') : t('reEvaluateCta')}
                             </button>
                           )}
+                            {!candidate.id.startsWith('temp_') && (
+                              <a
+                                href={`/api/jobs/${job.id}/candidates/${candidate.id}/cv`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-secondary min-h-11 px-3 py-1 text-xs"
+                              >
+                                <FileText size={14} />
+                                {t('viewCv')}
+                              </a>
+                            )}
                             {assessment && (
                               <>
                                 {candidate.decisionCard?.isShortlisted && (
                                   <span
                                     data-testid="candidate-shortlisted-badge"
-                                    className="badge bg-primary-600 text-white"
+                                    className="badge bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
                                   >
                                     <Award size={13} />
                                     {t('shortlistedBadge')}
@@ -1285,8 +1354,8 @@ export default function JobDetailView({
                                   disabled={Boolean(togglingShortlistIds[candidate.id])}
                                   className={
                                     candidate.decisionCard?.isShortlisted
-                                      ? 'btn-primary min-h-8 px-3 py-1 text-xs'
-                                      : 'btn-secondary min-h-8 px-3 py-1 text-xs'
+                                      ? 'btn-primary min-h-11 px-3 py-1 text-xs'
+                                      : 'btn-secondary min-h-11 px-3 py-1 text-xs'
                                   }
                                 >
                                   {togglingShortlistIds[candidate.id] ? (
@@ -1302,7 +1371,7 @@ export default function JobDetailView({
                                   type="button"
                                   data-testid="open-screening-call"
                                   onClick={() => openScreeningCall(candidate.id)}
-                                  className="btn-secondary min-h-8 px-3 py-1 text-xs"
+                                  className="btn-secondary min-h-11 px-3 py-1 text-xs"
                                 >
                                   <Phone size={14} />
                                   {t('openScreeningCall')}
@@ -1316,7 +1385,7 @@ export default function JobDetailView({
                           data-testid="candidate-details-toggle"
                           onClick={() => toggleDetails(candidate.id)}
                           aria-expanded={Boolean(detailsExpanded[candidate.id])}
-                          className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-primary-600"
+                          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] transition-[color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--color-accent)]"
                         >
                           {detailsExpanded[candidate.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                           {t('detailsToggle')}
@@ -1324,11 +1393,153 @@ export default function JobDetailView({
 
                         {detailsExpanded[candidate.id] && (
                           <div className="mt-2 space-y-3">
+                            {!candidate.id.startsWith('temp_') && (
+                              <div
+                                data-testid="candidate-contact-panel"
+                                className="rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3"
+                              >
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                  <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
+                                    <Phone size={13} className="text-[var(--color-accent)]" />
+                                    {t('candidateContactTitle')}
+                                  </h4>
+                                  {editingContactId !== candidate.id && (
+                                    <button
+                                      type="button"
+                                      onClick={() => startEditContact(candidate)}
+                                      className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-rule-2)] bg-[var(--color-paper)] px-3 text-xs font-medium text-[var(--color-ink-2)] transition-[background-color,border-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                                    >
+                                      <Save size={13} />
+                                      {t('editCandidateContact')}
+                                    </button>
+                                  )}
+                                </div>
+
+                                {editingContactId === candidate.id ? (
+                                  <div className="mt-2.5 space-y-2.5">
+                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                      <div>
+                                        <label className="mb-1 block text-[11px] font-medium text-[var(--color-ink-2)]">
+                                          {t('candidateContactName')}
+                                        </label>
+                                        <input
+                                          value={contactDraft.contactName}
+                                          onChange={(e) =>
+                                            setContactDraft((prev) => ({ ...prev, contactName: e.target.value }))
+                                          }
+                                          placeholder={t('candidateContactNamePlaceholder')}
+                                          className="input-field min-h-11 text-xs"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="mb-1 block text-[11px] font-medium text-[var(--color-ink-2)]">
+                                          {t('candidateContactEmail')}
+                                        </label>
+                                        <input
+                                          type="email"
+                                          dir="ltr"
+                                          value={contactDraft.contactEmail}
+                                          onChange={(e) =>
+                                            setContactDraft((prev) => ({ ...prev, contactEmail: e.target.value }))
+                                          }
+                                          placeholder="name@example.com"
+                                          className="input-field min-h-11 text-xs"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="mb-1 block text-[11px] font-medium text-[var(--color-ink-2)]">
+                                          {t('candidateContactPhone')}
+                                        </label>
+                                        <input
+                                          type="tel"
+                                          dir="ltr"
+                                          value={contactDraft.contactPhone}
+                                          onChange={(e) =>
+                                            setContactDraft((prev) => ({ ...prev, contactPhone: e.target.value }))
+                                          }
+                                          placeholder="+966 5X XXX XXXX"
+                                          className="input-field min-h-11 text-xs"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="mb-1 block text-[11px] font-medium text-[var(--color-ink-2)]">
+                                          {t('candidateContactLinkedin')}
+                                        </label>
+                                        <input
+                                          type="url"
+                                          dir="ltr"
+                                          value={contactDraft.contactLinkedin}
+                                          onChange={(e) =>
+                                            setContactDraft((prev) => ({ ...prev, contactLinkedin: e.target.value }))
+                                          }
+                                          placeholder="https://linkedin.com/in/..."
+                                          className="input-field min-h-11 text-xs"
+                                        />
+                                      </div>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => saveCandidateContact(candidate.id)}
+                                        disabled={Boolean(savingContactId)}
+                                        className="btn-primary min-h-11 px-3 py-1 text-xs"
+                                      >
+                                        {savingContactId === candidate.id ? (
+                                          <Loader2 size={14} className="animate-spin" />
+                                        ) : (
+                                          <Save size={14} />
+                                        )}
+                                        {savingContactId === candidate.id ? t('saving') : t('saveCandidateContact')}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={cancelEditContact}
+                                        disabled={Boolean(savingContactId)}
+                                        className="btn-secondary min-h-11 px-3 py-1 text-xs"
+                                      >
+                                        {t('cancelEdit')}
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-2">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <dt className="shrink-0 text-[var(--color-muted)]">{t('candidateContactName')}:</dt>
+                                      <dd className="truncate font-medium text-[var(--color-ink)]">
+                                        {candidate.contactName || '—'}
+                                      </dd>
+                                    </div>
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <dt className="shrink-0 text-[var(--color-muted)]">{t('candidateContactEmail')}:</dt>
+                                      <dd className="truncate font-medium text-[var(--color-ink)]" dir="ltr">
+                                        {candidate.contactEmail || '—'}
+                                      </dd>
+                                    </div>
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <dt className="shrink-0 text-[var(--color-muted)]">{t('candidateContactPhone')}:</dt>
+                                      <dd className="truncate font-medium text-[var(--color-ink)] tabular-nums" dir="ltr">
+                                        {candidate.contactPhone || '—'}
+                                      </dd>
+                                    </div>
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <dt className="shrink-0 text-[var(--color-muted)]">{t('candidateContactLinkedin')}:</dt>
+                                      <dd className="truncate font-medium text-[var(--color-ink)]" dir="ltr">
+                                        {candidate.contactLinkedin || '—'}
+                                      </dd>
+                                    </div>
+                                  </dl>
+                                )}
+                                <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-muted)]">
+                                  {t('candidateContactPrivacyNote')}
+                                </p>
+                              </div>
+                            )}
+
                             <div className="flex flex-wrap items-center gap-2">
                               {assessment && assessment.effectiveOverallMatch !== assessment.aiOverallMatch && (
                                 <span
                                   data-testid="candidate-original-match"
-                                  className="badge bg-ink-100 text-ink-600"
+                                  className="badge bg-[var(--color-paper-2)] text-[var(--color-ink-2)]"
                                   title={t('originalAiMatchHint')}
                                 >
                                   {t('originalAiMatch')}: {t('matchScore', { score: assessment.aiOverallMatch })}
@@ -1346,7 +1557,7 @@ export default function JobDetailView({
                               {candidate.redactionStats.count > 0 && (
                                 <span
                                   data-testid="candidate-redaction"
-                                  className="badge bg-primary-50 text-primary-700"
+                                  className="badge bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)] tabular-nums"
                                   title={candidate.redactionStats.categories.join(', ')}
                                 >
                                   <ShieldCheck size={13} />
@@ -1359,7 +1570,7 @@ export default function JobDetailView({
                               {candidate.overridesCount > 0 && (
                                 <span
                                   data-testid="candidate-overrides-count"
-                                  className="badge bg-amber-50 text-amber-700"
+                                  className="badge bg-[var(--color-warning-wash)] text-[var(--color-warning)] tabular-nums"
                                   title={t('overridesCountHint')}
                                 >
                                   {t('overridesCount', { count: candidate.overridesCount })}
@@ -1368,7 +1579,7 @@ export default function JobDetailView({
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs text-ink-500">
+                              <span className="text-xs text-[var(--color-muted)]">
                                 {t('evidenceSummary', {
                                   demonstrated: counts.demonstrated,
                                   claimed: counts.claimed,
@@ -1379,7 +1590,7 @@ export default function JobDetailView({
                                 type="button"
                                 data-testid="candidate-evidence-toggle"
                                 onClick={() => toggleEvidence(candidate.id)}
-                                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-[var(--color-accent)] transition-[color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--color-accent-deep)]"
                               >
                                 {isEvidenceOpen ? <EyeOff size={14} /> : <Eye size={14} />}
                                 {isEvidenceOpen ? t('evidenceHide') : t('evidenceToggle')}
@@ -1393,7 +1604,7 @@ export default function JobDetailView({
                               type="button"
                               data-testid="candidate-preview-toggle"
                               onClick={() => toggleExpanded(candidate.id)}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-[var(--color-accent)] transition-[color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--color-accent-deep)]"
                             >
                               {isExpanded ? <EyeOff size={14} /> : <Eye size={14} />}
                               {t('cvPreviewToggle')}
@@ -1402,7 +1613,7 @@ export default function JobDetailView({
                             {isExpanded && (
                               <pre
                                 data-testid="candidate-preview"
-                                className="sleek-scrollbar mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-ink-50 p-3 text-xs leading-relaxed text-ink-700"
+                                className="sleek-scrollbar mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-[var(--radius-input)] bg-[var(--color-paper-2)] p-3 text-xs leading-relaxed text-[var(--color-ink-2)]"
                               >
                                 {candidate.blindText}
                               </pre>
@@ -1413,10 +1624,10 @@ export default function JobDetailView({
                         {assessment && candidate.decisionCard && (
                           <div
                             data-testid="candidate-decision-card"
-                            className="mt-3 rounded-xl border border-primary-200 bg-primary-50/30 p-3"
+                            className="mt-3 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3"
                           >
-                            <h4 className="flex items-center gap-1.5 text-xs font-semibold text-ink-900">
-                              <Award size={14} className="text-primary-600" />
+                            <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
+                              <Award size={14} className="text-[var(--color-accent)]" />
                               {t('decisionCardTitle')}
                             </h4>
                             <div className="mt-2.5">
@@ -1428,45 +1639,45 @@ export default function JobDetailView({
                         {assessment && isEvidenceOpen && (
                           <div
                             data-testid="candidate-evidence"
-                            className="mt-3 space-y-3 rounded-xl border border-ink-200 bg-ink-50 p-3"
+                            className="mt-3 space-y-3 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3"
                           >
                             <div>
-                              <h4 className="text-xs font-semibold text-ink-800">{t('fairnessRationale')}</h4>
-                              <p className="mt-1 text-xs leading-relaxed text-ink-600">{assessment.fairnessRationale}</p>
+                              <h4 className="text-xs font-semibold text-[var(--color-ink)]">{t('fairnessRationale')}</h4>
+                              <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-2)]">{assessment.fairnessRationale}</p>
                             </div>
                             <div>
-                              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-ink-800">
+                              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
                                 <ThumbsUp size={13} />
                                 {t('strengthsLabel')}
                               </h4>
                               {assessment.strengths.length > 0 ? (
-                                <ul className="mt-1 list-inside list-disc space-y-0.5 text-xs text-ink-600">
+                                <ul className="mt-1 list-inside list-disc space-y-0.5 text-xs text-[var(--color-ink-2)]">
                                   {assessment.strengths.map((strength, index) => (
                                     <li key={`${strength}-${index}`}>{strength}</li>
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="mt-1 text-xs text-ink-400">{t('noStrengths')}</p>
+                                <p className="mt-1 text-xs text-[var(--color-muted)]">{t('noStrengths')}</p>
                               )}
                             </div>
                             <div>
-                              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-ink-800">
+                              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
                                 <MessageSquare size={13} />
                                 {t('claimedItemsLabel')}
                               </h4>
-                              <p className="text-[11px] text-ink-400">{t('claimedItemsHint')}</p>
+                              <p className="text-[11px] text-[var(--color-muted)]">{t('claimedItemsHint')}</p>
                               {assessment.claimedItems.length > 0 ? (
-                                <ul className="mt-1 list-inside list-disc space-y-0.5 text-xs text-amber-700">
+                                <ul className="mt-1 list-inside list-disc space-y-0.5 text-xs text-[var(--color-warning)]">
                                   {assessment.claimedItems.map((item, index) => (
                                     <li key={`${item}-${index}`}>{item}</li>
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="mt-1 text-xs text-ink-400">{t('noClaimedItems')}</p>
+                                <p className="mt-1 text-xs text-[var(--color-muted)]">{t('noClaimedItems')}</p>
                               )}
                             </div>
                             <div>
-                              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-ink-800">
+                              <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-ink)]">
                                 <ListChecks size={13} />
                                 {t('criterionBreakdown')}
                               </h4>
@@ -1475,10 +1686,10 @@ export default function JobDetailView({
                                   <div
                                     key={result.criterionId}
                                     data-testid="criterion-result"
-                                    className="rounded-lg border border-ink-200 bg-white p-2.5"
+                                    className="rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper)] p-2.5"
                                   >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                      <span className="text-xs font-medium text-ink-800">
+                                      <span className="text-xs font-medium text-[var(--color-ink)]">
                                         {t('criterionLabel')}: {result.criterionName}
                                         {result.requirementType === 'must_have'
                                           ? ` · ${t('mustHave')}`
@@ -1489,13 +1700,13 @@ export default function JobDetailView({
                                     {result.verbatimQuote && (
                                       <blockquote
                                         data-testid="criterion-quote"
-                                        className="mt-1.5 flex items-start gap-1.5 rounded-lg bg-ink-50 px-2.5 py-1.5 text-xs italic text-ink-600"
+                                        className="mt-1.5 flex items-start gap-1.5 rounded-[var(--radius-input)] bg-[var(--color-paper-2)] px-2.5 py-1.5 text-xs italic text-[var(--color-ink-2)]"
                                       >
                                         <Quote size={12} className="mt-0.5 shrink-0" />
                                         <span>{result.verbatimQuote}</span>
                                       </blockquote>
                                     )}
-                                    <p className="mt-1 text-xs text-ink-500">{result.rationale}</p>
+                                    <p className="mt-1 text-xs text-[var(--color-muted)]">{result.rationale}</p>
                                   </div>
                                 ))}
                               </div>
@@ -1519,10 +1730,10 @@ export default function JobDetailView({
                 disabled={currentStep === 1}
                 className="btn-secondary"
               >
-                <ArrowLeft size={16} className="rtl:rotate-180" />
+                <ArrowLeft size={16} className="rtl:-scale-x-100" />
                 {t('prevStep')}
               </button>
-              <span className="text-xs text-ink-400">{t('stepProgress', { current: currentStep, total: 4 })}</span>
+              <span className="text-xs text-[var(--color-muted)]">{t('stepProgress', { current: currentStep, total: 4 })}</span>
               <button
                 type="button"
                 onClick={() => setCurrentStep((s) => Math.min(4, s + 1))}
@@ -1530,7 +1741,7 @@ export default function JobDetailView({
                 className="btn-primary"
               >
                 {t('nextStep')}
-                <ArrowRight size={16} className="rtl:rotate-180" />
+                <ArrowRight size={16} className="rtl:-scale-x-100" />
               </button>
             </div>
           </div>

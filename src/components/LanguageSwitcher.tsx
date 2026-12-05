@@ -8,28 +8,49 @@ const OPTIONS: { value: Locale; label: string }[] = [
   { value: 'en', label: 'EN' },
 ]
 
-export default function LanguageSwitcher({ className = '' }: { className?: string }) {
+export default function LanguageSwitcher({
+  className = '',
+  variant,
+}: {
+  className?: string
+  variant?: 'light' | 'dark'
+}) {
   const { locale, setLocale, t } = useI18n()
+  const isDark = variant === 'dark' || /border-white|bg-white\/|graphite|text-white/.test(className)
+
+  const trayClass = isDark
+    ? 'border-[var(--color-graphite-2)] bg-[var(--color-graphite)]'
+    : 'border-[var(--color-rule)] bg-[var(--color-paper-3)]'
+
   return (
     <div
       role="group"
       aria-label={t('switchLanguage')}
       dir="ltr"
-      className={`inline-flex items-center rounded-full border border-ink-200 bg-white p-0.5 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-[var(--radius-input)] border p-0.5 ${trayClass} ${className}`}
     >
-      {OPTIONS.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          onClick={() => setLocale(option.value)}
-          aria-pressed={locale === option.value}
-          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-            locale === option.value ? 'bg-primary-500 text-white' : 'text-ink-500 hover:bg-ink-50 hover:text-ink-800'
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
+      {OPTIONS.map((option) => {
+        const active = locale === option.value
+        return (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => setLocale(option.value)}
+            aria-pressed={active}
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-input)] px-2.5 text-xs font-medium outline-none transition-[background-color,color,box-shadow,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] active:translate-y-px ${
+              active
+                ? isDark
+                  ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)] shadow-[var(--shadow-key-accent)]'
+                  : 'bg-[var(--color-key-face)] text-[var(--color-ink)] shadow-[var(--shadow-card)]'
+                : isDark
+                  ? 'text-[var(--color-graphite-muted)] hover:bg-[var(--color-graphite-2)] hover:text-[var(--color-graphite-ink)]'
+                  : 'text-[var(--color-muted)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]'
+            }`}
+          >
+            {option.label}
+          </button>
+        )
+      })}
     </div>
   )
 }

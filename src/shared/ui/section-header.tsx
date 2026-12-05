@@ -2,10 +2,9 @@ import type React from 'react'
 import { cn } from '@/shared/lib/utils'
 
 export interface SectionHeaderProps {
-  eyebrow?: React.ReactNode
   title: React.ReactNode
   description?: React.ReactNode
-  theme?: 'lavender' | 'cosmic'
+  theme?: 'paper' | 'graphite'
   align?: 'center' | 'start'
   className?: string
   titleClassName?: string
@@ -14,37 +13,30 @@ export interface SectionHeaderProps {
 }
 
 export function SectionHeader({
-  eyebrow,
   title,
   description,
-  theme = 'lavender',
-  align = 'center',
+  theme = 'paper',
+  align = 'start',
   className,
   titleClassName,
   descriptionClassName,
   children,
 }: SectionHeaderProps) {
-  const isCosmic = theme === 'cosmic'
+  const isGraphite = theme === 'graphite'
   const isCenter = align === 'center'
 
   return (
     <div
       className={cn(
         'w-full',
-        isCenter ? 'mx-auto max-w-[859px] text-center' : 'text-start',
+        isCenter ? 'mx-auto max-w-3xl text-center' : 'text-start',
         className,
       )}
     >
-      {eyebrow && (
-        <div className="mb-4 text-[15px] font-medium uppercase leading-tight tracking-[2.38px] text-primary">
-          {eyebrow}
-        </div>
-      )}
-
       <h2
         className={cn(
-          '[text-wrap:balance] text-[clamp(2rem,1rem+4vw,4.96875rem)] font-semibold leading-[1.02] tracking-[-0.045em]',
-          isCosmic ? 'text-white' : 'text-cosmic-canvas',
+          'font-[family-name:var(--font-display)] text-[length:var(--text-section)] font-semibold leading-[1.08] tracking-[var(--tracking-display)] rtl:tracking-normal',
+          isGraphite ? 'text-[var(--color-graphite-ink)]' : 'text-[var(--color-ink)]',
           titleClassName,
         )}
       >
@@ -54,9 +46,9 @@ export function SectionHeader({
       {description && (
         <p
           className={cn(
-            'mt-4 text-[clamp(1rem,1.146vw,1.375rem)] leading-[1.5]',
-            isCenter && 'mx-auto max-w-[859px]',
-            isCosmic ? 'text-stage-muted' : 'text-cosmic-canvas',
+            'mt-3 text-[length:var(--text-md)] leading-[1.6] sm:text-[length:var(--text-lead)]',
+            isCenter && 'mx-auto max-w-2xl',
+            isGraphite ? 'text-[var(--color-graphite-muted)]' : 'text-[var(--color-ink-2)]',
             descriptionClassName,
           )}
         >

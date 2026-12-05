@@ -136,6 +136,10 @@ export const candidates = pgTable('candidates', {
   duplicateOfCandidateId: uuid('duplicate_of_candidate_id'),
   rawTextLength: integer('raw_text_length'),
   blindText: text('blind_text'),
+  contactName: text('contact_name'),
+  contactEmail: text('contact_email'),
+  contactPhone: text('contact_phone'),
+  contactLinkedin: text('contact_linkedin'),
   redactionStats: jsonb('redaction_stats')
     .$type<RedactionStats>()
     .notNull()

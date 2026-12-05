@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useTranslate } from '@/context/I18nContext'
 
 export default function PricingFAQ() {
@@ -11,26 +12,31 @@ export default function PricingFAQ() {
   ]
 
   return (
-    <section id="faq" className="relative w-full bg-transparent px-5 pb-24 sm:px-8">
-      <details className="faq-group mx-auto w-full max-w-[890px] overflow-hidden rounded-2xl border border-white/[.06] bg-cosmic-active/45">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-5 text-[15px] font-medium text-white marker:hidden sm:px-8 sm:text-lg">
+    <section id="faq" className="w-full bg-[var(--color-paper)] py-14 sm:py-16 lg:py-20">
+      <div className="container max-w-3xl">
+        <h2 className="font-[family-name:var(--font-display)] text-[length:var(--text-section)] font-semibold leading-[1.08] text-[var(--color-ink)]">
           {t('lpFaqTitle')}
-          <span className="faq-chevron ms-5 text-xl text-stage-muted transition-transform" aria-hidden="true">⌄</span>
-        </summary>
-        <div className="px-5 pb-5 sm:px-8">
+        </h2>
+
+        <div className="panel-cut faq-group mt-6 divide-y divide-[var(--color-rule)] overflow-hidden">
           {FAQ_ITEMS.map((item, index) => (
-            <details key={item.q} name="pricing-faq" open={index === 0} className="faq-item border-t border-white/10 py-1">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-4 text-[15px] leading-relaxed text-white/90 marker:hidden sm:text-[17px]">
-                <span><span className="me-2 text-purple-focus">؟</span>{item.q}</span>
-                <span className="faq-plus relative mt-2 h-3 w-3 shrink-0" aria-hidden="true" />
+            <details key={item.q} name="pricing-faq" open={index === 0} className="faq-item group">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-[length:var(--text-sm)] font-medium text-[var(--color-ink)] marker:hidden hover:bg-[var(--color-paper-2)] sm:px-5 sm:text-[length:var(--text-md)]">
+                <span>{item.q}</span>
+                <Plus
+                  size={16}
+                  strokeWidth={1.8}
+                  className="faq-chevron shrink-0 text-[var(--color-muted)]"
+                  aria-hidden="true"
+                />
               </summary>
-              <p className="pb-5 pe-8 text-[15px] leading-relaxed text-stage-muted">
-                <span className="me-2 text-purple-focus">↳</span>{item.a}
+              <p className="border-t border-[var(--color-rule)] bg-[var(--color-paper-2)]/60 px-4 py-3.5 text-[length:var(--text-sm)] leading-[1.65] text-[var(--color-ink-2)] sm:px-5">
+                {item.a}
               </p>
             </details>
           ))}
         </div>
-      </details>
+      </div>
     </section>
   )
 }

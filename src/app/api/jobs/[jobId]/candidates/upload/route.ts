@@ -5,6 +5,7 @@ import { db } from '@/db'
 import { candidates } from '@/db/schema'
 import { serializeCandidate } from '@/lib/candidates'
 import { blindScreenCvText } from '@/lib/cv/blind-screening'
+import { extractCandidateContact } from '@/lib/cv/contact-extractor'
 import { liteparseParser } from '@/lib/cv/liteparse-parser'
 import { loadOwnedJob, requireUser } from '@/lib/jobs'
 import { buildStoragePath, uploadCvBytes } from '@/lib/storage'
@@ -172,6 +173,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ job
     return NextResponse.json({ ok: true, candidate: serializeCandidate(failed) })
   }
 
+  const contact = extractCandidateContact(parsed.text)
   const blind = blindScreenCvText(parsed.text)
   const [ready] = await db
     .update(candidates)
@@ -180,6 +182,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ job
       blindText: blind.blindText,
       redactionStats: blind.redactionStats,
       rawTextLength: parsed.text.length,
+      contactName: contact.name,
+      contactEmail: contact.email,
+      contactPhone: contact.phone,
+      contactLinkedin: contact.linkedin,
       updatedAt: new Date(),
     })
     .where(and(eq(candidates.id, candidateId), eq(candidates.workspaceId, user.id)))

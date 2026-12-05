@@ -400,19 +400,24 @@ export default function ScreeningCallView({
         key={question.id}
         data-testid="screening-question"
         data-kind={question.kind}
-        className="rounded-xl border border-ink-200 bg-white p-3"
+        className="rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={`badge ${
-                question.kind === 'verification' ? 'bg-primary-50 text-primary-700' : 'bg-ink-100 text-ink-600'
+                question.kind === 'verification'
+                  ? 'bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)]'
+                  : 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)]'
               }`}
             >
               {question.kind === 'verification' ? t('verificationQuestion') : t('generalQuestion')}
             </span>
             {question.kind === 'verification' && question.claimedItem && (
-              <span data-testid="screening-verifies-claimed" className="badge bg-amber-50 text-amber-700">
+              <span
+                data-testid="screening-verifies-claimed"
+                className="badge bg-[var(--color-warning-wash)] text-[var(--color-warning)]"
+              >
                 {t('verifiesClaimed', { item: question.claimedItem })}
               </span>
             )}
@@ -423,7 +428,7 @@ export default function ScreeningCallView({
               data-testid="screening-edit"
               aria-label={t('editQuestion')}
               onClick={() => startEdit(question)}
-              className="rounded-lg border border-ink-200 p-1.5 text-ink-500 transition hover:bg-ink-50"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-rule)] text-[var(--color-muted)] transition-[background-color,color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]"
             >
               <Pencil size={14} />
             </button>
@@ -433,7 +438,7 @@ export default function ScreeningCallView({
               aria-label={t('regenerateQuestion')}
               onClick={() => regenerate(question.id)}
               disabled={isRegenerating}
-              className="rounded-lg border border-ink-200 p-1.5 text-ink-500 transition hover:bg-ink-50 disabled:opacity-50"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-rule)] text-[var(--color-muted)] transition-[background-color,color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)] disabled:opacity-50"
             >
               {isRegenerating ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
             </button>
@@ -442,7 +447,7 @@ export default function ScreeningCallView({
               data-testid="screening-delete"
               aria-label={t('deleteQuestion')}
               onClick={() => deleteQuestion(question.id)}
-              className="rounded-lg border border-red-200 p-1.5 text-red-500 transition hover:bg-red-50"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-error)] text-[var(--color-error)] transition-[background-color,color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--color-error-wash)]"
             >
               <Trash2 size={14} />
             </button>
@@ -477,7 +482,7 @@ export default function ScreeningCallView({
                 type="button"
                 data-testid="screening-edit-save"
                 onClick={() => saveEdit(question.id)}
-                className="btn-primary min-h-8 px-3 py-1 text-xs"
+                className="btn-primary min-h-11 px-3 text-xs"
               >
                 <Check size={14} />
                 {t('saveQuestion')}
@@ -486,7 +491,7 @@ export default function ScreeningCallView({
                 type="button"
                 data-testid="screening-edit-cancel"
                 onClick={cancelEdit}
-                className="btn-secondary min-h-8 px-3 py-1 text-xs"
+                className="btn-secondary min-h-11 px-3 text-xs"
               >
                 <X size={14} />
                 {t('cancelEdit')}
@@ -495,21 +500,21 @@ export default function ScreeningCallView({
           </div>
         ) : (
           <div className="mt-2 space-y-2">
-            <p className="text-sm font-medium text-ink-900">{question.question}</p>
-            <div className="rounded-lg bg-ink-50 p-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">{t('expectedAnswer')}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-ink-700">{question.expectedAnswer}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)]">{question.question}</p>
+            <div className="rounded-[var(--radius-input)] bg-[var(--color-paper-2)] p-2.5">
+              <p className="text-[11px] font-medium text-[var(--color-muted)]">{t('expectedAnswer')}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-ink-2)]">{question.expectedAnswer}</p>
             </div>
-            <div className="rounded-lg border border-red-200 bg-red-50 p-2.5">
-              <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-red-600">
+            <div className="rounded-[var(--radius-input)] border border-[var(--color-error)] bg-[var(--color-error-wash)] p-2.5">
+              <p className="flex items-center gap-1 text-[11px] font-medium text-[var(--color-error)]">
                 <AlertTriangle size={12} />
                 {t('redFlag')}
               </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-red-700">{question.redFlag}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-error)]">{question.redFlag}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-ink-500">{t('ratingLabel')}:</span>
+              <span className="text-[11px] font-medium text-[var(--color-muted)]">{t('ratingLabel')}:</span>
               {RATING_OPTIONS.map((option) => {
                 const selected = question.rating === option.value
                 return (
@@ -520,10 +525,10 @@ export default function ScreeningCallView({
                     data-rating={option.value}
                     aria-pressed={selected}
                     onClick={() => setRating(question.id, option.value)}
-                    className={`badge transition ${
+                    className={`badge min-h-11 transition-[background-color,color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] ${
                       selected
-                        ? 'bg-primary-600 text-white'
-                        : 'bg-ink-100 text-ink-600 hover:bg-ink-200'
+                        ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
+                        : 'bg-[var(--color-paper-2)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]'
                     }`}
                   >
                     {t(option.key)}
@@ -538,45 +543,48 @@ export default function ScreeningCallView({
   }
 
   return (
-    <AppShell email={email}>
+    <AppShell email={email} jobTitle={job.title}>
       <div className="workspace-page">
         <div className="mx-auto w-full max-w-4xl">
           <div className="flex flex-col gap-3">
             <Link
               href={`/workspace/jobs/${job.id}`}
-              className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-primary-600"
+              className="inline-flex min-h-11 w-fit items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] transition-[color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--color-accent)]"
             >
-              <ArrowLeft size={14} className="rtl:rotate-180" />
+              <ArrowLeft size={14} className="rtl:-scale-x-100" />
               {t('backToJob')}
             </Link>
 
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary-200 bg-primary-50 text-primary-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[var(--color-accent)]">
                   <Phone size={17} />
                 </span>
                 <h1 className="workspace-heading truncate">{t('screeningCallTitle')}</h1>
               </div>
               <p className="workspace-description">{t('screeningCallSubtitle')}</p>
-              <p className="text-xs text-ink-500">
+              <p className="text-xs text-[var(--color-muted)]">
                 {candidate.fileName} · {job.title}
               </p>
             </div>
           </div>
 
           {error && (
-            <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mt-3 rounded-[var(--radius-input)] border border-[var(--color-error)] bg-[var(--color-error-wash)] px-4 py-2 text-sm text-[var(--color-error)]"
+            >
               {error}
             </p>
           )}
 
           {!screeningCall ? (
             <section className="card mt-4 flex flex-col items-center gap-3 px-4 py-12 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary-200 bg-primary-50 text-primary-600">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-card)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[var(--color-accent)]">
                 <ClipboardList size={22} />
               </span>
-              <h2 className="text-sm font-semibold text-ink-900">{t('screeningGuideEmptyTitle')}</h2>
-              <p className="max-w-md text-xs leading-relaxed text-ink-500">{t('screeningGuideEmptyDesc')}</p>
+              <h2 className="text-sm font-semibold text-[var(--color-ink)]">{t('screeningGuideEmptyTitle')}</h2>
+              <p className="max-w-md text-xs leading-relaxed text-[var(--color-muted)]">{t('screeningGuideEmptyDesc')}</p>
               <button
                 type="button"
                 data-testid="generate-screening-guide"
@@ -596,12 +604,14 @@ export default function ScreeningCallView({
                     <span
                       data-testid="screening-status-badge"
                       className={`badge ${
-                        isCompleted ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'
+                        isCompleted
+                          ? 'bg-[var(--color-success-wash)] text-[var(--color-success)]'
+                          : 'bg-[var(--color-warning-wash)] text-[var(--color-warning)]'
                       }`}
                     >
                       {isCompleted ? t('screeningCallCompleted') : t('screeningCallInProgress')}
                     </span>
-                    {isCompleted && <CheckCircle2 size={16} className="text-green-600" />}
+                    {isCompleted && <CheckCircle2 size={16} className="text-[var(--color-success)]" />}
                   </div>
                   <button
                     type="button"
@@ -617,13 +627,15 @@ export default function ScreeningCallView({
               </section>
 
               <section className="card mt-4 p-4">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                   <MessageSquare size={15} />
                   {t('generalQuestions')}
                 </h2>
                 <div className="mt-3 space-y-2">
                   {generalQuestions.length === 0 ? (
-                    <p className="rounded-xl bg-ink-50 px-4 py-6 text-center text-sm text-ink-400">{t('noQuestions')}</p>
+                    <p className="rounded-[var(--radius-input)] bg-[var(--color-paper-2)] px-4 py-6 text-center text-sm text-[var(--color-muted)]">
+                      {t('noQuestions')}
+                    </p>
                   ) : (
                     generalQuestions.map(renderQuestionCard)
                   )}
@@ -631,13 +643,15 @@ export default function ScreeningCallView({
               </section>
 
               <section className="card mt-4 p-4">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                   <ShieldAlert size={15} />
                   {t('verificationQuestions')}
                 </h2>
                 <div className="mt-3 space-y-2">
                   {verificationQuestions.length === 0 ? (
-                    <p className="rounded-xl bg-ink-50 px-4 py-6 text-center text-sm text-ink-400">{t('noQuestions')}</p>
+                    <p className="rounded-[var(--radius-input)] bg-[var(--color-paper-2)] px-4 py-6 text-center text-sm text-[var(--color-muted)]">
+                      {t('noQuestions')}
+                    </p>
                   ) : (
                     verificationQuestions.map(renderQuestionCard)
                   )}
@@ -645,7 +659,7 @@ export default function ScreeningCallView({
               </section>
 
               <section className="card mt-4 p-4">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                   <Plus size={15} />
                   {t('addQuestion')}
                 </h2>
@@ -709,7 +723,7 @@ export default function ScreeningCallView({
               </section>
 
               <section className="card mt-4 p-4">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                   <ClipboardList size={15} />
                   {t('callNotes')}
                 </h2>
@@ -750,33 +764,42 @@ export default function ScreeningCallView({
                   type="button"
                   onClick={() => setShowOverride((v) => !v)}
                   aria-expanded={showOverride}
-                  className="flex w-full items-center justify-between gap-2 text-start"
+                  className="flex min-h-11 w-full items-center justify-between gap-2 text-start"
                 >
-                  <span className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                     <ShieldAlert size={15} />
                     {t('overrideTitle')}
                   </span>
                   {showOverride ? (
-                    <ChevronUp size={16} className="text-ink-400" />
+                    <ChevronUp size={16} className="text-[var(--color-muted)]" />
                   ) : (
-                    <ChevronDown size={16} className="text-ink-400" />
+                    <ChevronDown size={16} className="text-[var(--color-muted)]" />
                   )}
                 </button>
                 {showOverride && (
                 <>
-                <p className="mt-1 text-xs text-ink-500">{t('overrideSubtitle')}</p>
+                <p className="mt-1 text-xs text-[var(--color-muted)]">{t('overrideSubtitle')}</p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span data-testid="original-ai-match" className="badge bg-ink-100 text-ink-600">
+                  <span
+                    data-testid="original-ai-match"
+                    className="badge bg-[var(--color-paper-2)] text-[var(--color-ink-2)] tabular-nums"
+                  >
                     {t('originalAiMatch')}: {t('matchScore', { score: assessment.aiOverallMatch })}
                   </span>
-                  <span data-testid="effective-overall-match" className="badge bg-primary-50 text-primary-700">
+                  <span
+                    data-testid="effective-overall-match"
+                    className="badge bg-[var(--color-accent-wash)] text-[var(--color-accent-deep)] tabular-nums"
+                  >
                     {t('effectiveMatch')}: {t('matchScore', { score: assessment.effectiveOverallMatch })}
                   </span>
                 </div>
 
-                <form onSubmit={applyOverallOverride} className="mt-3 rounded-xl border border-ink-200 bg-ink-50 p-3">
-                  <label className="text-xs font-semibold text-ink-700">{t('overrideOverallMatch')}</label>
+                <form
+                  onSubmit={applyOverallOverride}
+                  className="mt-3 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3"
+                >
+                  <label className="text-xs font-medium text-[var(--color-ink-2)]">{t('overrideOverallMatch')}</label>
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                     <input
                       data-testid="override-overall-input"
@@ -807,14 +830,17 @@ export default function ScreeningCallView({
                     </button>
                   </div>
                   {!overallReason.trim() && (
-                    <p data-testid="override-overall-reason-hint" className="mt-1.5 text-[11px] text-amber-700">
+                    <p data-testid="override-overall-reason-hint" className="mt-1.5 text-[11px] text-[var(--color-ink-2)]">
                       {t('overrideReasonRequired')}
                     </p>
                   )}
                 </form>
 
-                <form onSubmit={applyCriterionOverride} className="mt-3 rounded-xl border border-ink-200 bg-ink-50 p-3">
-                  <label className="text-xs font-semibold text-ink-700">{t('overrideCriterionEvidence')}</label>
+                <form
+                  onSubmit={applyCriterionOverride}
+                  className="mt-3 rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3"
+                >
+                  <label className="text-xs font-medium text-[var(--color-ink-2)]">{t('overrideCriterionEvidence')}</label>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     <select
                       data-testid="override-criterion-select"
@@ -863,7 +889,7 @@ export default function ScreeningCallView({
                     </button>
                   </div>
                   {!criterionReason.trim() && (
-                    <p data-testid="override-criterion-reason-hint" className="mt-1.5 text-[11px] text-amber-700">
+                    <p data-testid="override-criterion-reason-hint" className="mt-1.5 text-[11px] text-[var(--color-ink-2)]">
                       {t('overrideReasonRequired')}
                     </p>
                   )}
@@ -874,7 +900,7 @@ export default function ScreeningCallView({
 
               <section className="card mt-4 p-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                     <Award size={15} />
                     {t('decisionCardTitle')}
                   </h2>
@@ -884,7 +910,7 @@ export default function ScreeningCallView({
                       data-testid="refresh-decision-card"
                       onClick={refreshCard}
                       disabled={refreshingCard}
-                      className="btn-secondary min-h-8 px-3 py-1 text-xs"
+                      className="btn-secondary min-h-11 px-3 text-xs"
                     >
                       {refreshingCard ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
                       {refreshingCard ? t('refreshingDecisionCard') : t('refreshDecisionCard')}
@@ -896,7 +922,11 @@ export default function ScreeningCallView({
                         aria-pressed={decisionCard.isShortlisted}
                         onClick={toggleShortlist}
                         disabled={togglingShortlist}
-                        className={decisionCard.isShortlisted ? 'btn-primary min-h-8 px-3 py-1 text-xs' : 'btn-secondary min-h-8 px-3 py-1 text-xs'}
+                        className={
+                          decisionCard.isShortlisted
+                            ? 'btn-primary min-h-11 px-3 text-xs'
+                            : 'btn-secondary min-h-11 px-3 text-xs'
+                        }
                       >
                         {togglingShortlist ? <Loader2 size={14} className="animate-spin" /> : <Star size={14} />}
                         {decisionCard.isShortlisted ? t('removeFromShortlist') : t('addToShortlist')}
@@ -904,12 +934,12 @@ export default function ScreeningCallView({
                     )}
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-ink-500">{t('decisionCardSubtitle')}</p>
+                <p className="mt-1 text-xs text-[var(--color-muted)]">{t('decisionCardSubtitle')}</p>
                 <div className="mt-3">
                   {decisionCard ? (
                     <DecisionCardSummary card={decisionCard} />
                   ) : (
-                    <p className="rounded-xl bg-ink-50 px-4 py-6 text-center text-sm text-ink-400">
+                    <p className="rounded-[var(--radius-input)] bg-[var(--color-paper-2)] px-4 py-6 text-center text-sm text-[var(--color-muted)]">
                       {t('screeningGuideEmptyDesc')}
                     </p>
                   )}
@@ -921,46 +951,48 @@ export default function ScreeningCallView({
                   type="button"
                   onClick={() => setShowAudit((v) => !v)}
                   aria-expanded={showAudit}
-                  className="flex w-full items-center justify-between gap-2 text-start"
+                  className="flex min-h-11 w-full items-center justify-between gap-2 text-start"
                 >
-                  <span className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                     <ClipboardList size={15} />
                     {t('auditTrail')}
                   </span>
                   {showAudit ? (
-                    <ChevronUp size={16} className="text-ink-400" />
+                    <ChevronUp size={16} className="text-[var(--color-muted)]" />
                   ) : (
-                    <ChevronDown size={16} className="text-ink-400" />
+                    <ChevronDown size={16} className="text-[var(--color-muted)]" />
                   )}
                 </button>
                 {showAudit && (
                 <div data-testid="override-audit-trail" className="mt-3 space-y-2">
                   {overrides.length === 0 ? (
-                    <p className="rounded-xl bg-ink-50 px-4 py-6 text-center text-sm text-ink-400">{t('auditTrailEmpty')}</p>
+                    <p className="rounded-[var(--radius-input)] bg-[var(--color-paper-2)] px-4 py-6 text-center text-sm text-[var(--color-muted)]">
+                      {t('auditTrailEmpty')}
+                    </p>
                   ) : (
                     overrides.map((entry) => (
                       <div
                         key={entry.id}
                         data-testid="override-audit-item"
-                        className="rounded-xl border border-ink-200 bg-white p-3"
+                        className="rounded-[var(--radius-input)] border border-[var(--color-rule)] bg-[var(--color-paper)] p-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-ink-800">
+                          <span className="text-xs font-medium text-[var(--color-ink)]">
                             {entry.targetType === 'overall_match'
                               ? t('auditOverallMatch')
                               : `${t('criterionLabel')}: ${entry.criterionName ?? entry.criterionId ?? ''}`}
                           </span>
-                          <span className="text-[11px] text-ink-400">
+                          <span className="text-[11px] text-[var(--color-muted)] tabular-nums">
                             {new Date(entry.createdAt).toLocaleString()}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-ink-700">
+                        <p className="mt-1 text-xs text-[var(--color-ink-2)]">
                           <span className="font-medium">{t('auditActor')}:</span> {entry.actorEmail || entry.actorUserId}
                         </p>
-                        <p className="mt-0.5 text-xs text-ink-700">
+                        <p className="mt-0.5 text-xs text-[var(--color-ink-2)]">
                           <span className="font-medium">{t('auditChange')}:</span> {entry.previousValue} → {entry.newValue}
                         </p>
-                        <p className="mt-0.5 text-xs text-ink-600">
+                        <p className="mt-0.5 text-xs text-[var(--color-ink-2)]">
                           <span className="font-medium">{t('auditReason')}:</span> {entry.reason}
                         </p>
                       </div>

@@ -49,6 +49,10 @@ export interface SerializedCandidate {
   duplicateOfCandidateId: string | null
   rawTextLength: number | null
   blindText: string | null
+  contactName: string | null
+  contactEmail: string | null
+  contactPhone: string | null
+  contactLinkedin: string | null
   redactionStats: RedactionStats
   storagePath: string
   consentConfirmed: boolean
@@ -126,6 +130,10 @@ export function serializeCandidate(
     duplicateOfCandidateId: row.duplicateOfCandidateId,
     rawTextLength: row.rawTextLength,
     blindText: row.blindText,
+    contactName: row.contactName ?? null,
+    contactEmail: row.contactEmail ?? null,
+    contactPhone: row.contactPhone ?? null,
+    contactLinkedin: row.contactLinkedin ?? null,
     redactionStats: row.redactionStats ?? { count: 0, categories: [] },
     storagePath: row.storagePath,
     consentConfirmed: row.consentConfirmed,
