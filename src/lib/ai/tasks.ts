@@ -37,7 +37,7 @@ export async function generateIntakeReply(params: {
   history: IntakeTurn[]
 }): Promise<IntakeResult> {
   const { language, jobTitle, history } = params
-  const transcript = history.map((turn) => `${turn.role === 'user' ? 'HR' : 'Consultant'}: ${turn.content}`).join('\n')
+  const transcript = history.map((turn) => `${turn.role === 'user' ? 'User' : 'Consultant'}: ${turn.content}`).join('\n')
 
   return generateStructured({
     schema: intakeResultSchema,
@@ -46,10 +46,12 @@ export async function generateIntakeReply(params: {
       `Write your reply in ${languageName(language)}.`,
       'Ask focused, one-at-a-time questions that clarify the role title, seniority, responsibilities, tools/stack, architecture, and success measures.',
       'Keep replies concise and friendly. Detect when the context is sufficient to draft a job description and evaluation matrix.',
+      'Stop asking questions and set contextSufficient to true as soon as the user says they have provided enough, that the remaining details do not matter, or that you should proceed. In that case reply with a short confirmation instead of another question.',
+      'Never ask the same question twice. If the user already answered a topic or said it does not matter, treat that topic as resolved and move on.',
       'Track unresolved technical gaps that only a technical manager can resolve (for example unclear stack, architecture, or seniority details).',
     ].join(' '),
     prompt: [
-      `The HR user is defining a role titled "${jobTitle}".`,
+      `The user is defining a role titled "${jobTitle}".`,
       'Conversation so far:',
       transcript || '(no messages yet)',
       'Produce the next consultant turn as structured output.',

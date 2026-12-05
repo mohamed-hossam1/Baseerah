@@ -157,6 +157,8 @@
     "managerChatEmpty": "Start the conversation with the AI assistant…",
     "managerChatPlaceholder": "Describe the role details…",
     "managerChatHint": "The AI assistant answers your questions and fills in any missing details.",
+    "managerChatFinish": "Finish and generate the description and matrix",
+    "managerChatFinishing": "Generating…",
     "managerIntakeMobileQuestion": "Question {number}",
     "managerIntakeMobilePlaceholder": "Type your answer…",
     "managerIntakeMobileSuggestedBadge": "Ready AI suggestion",

@@ -157,6 +157,8 @@
     "managerChatEmpty": "ابدأ المحادثة مع المساعد الذكي…",
     "managerChatPlaceholder": "اكتب تفاصيل الدور…",
     "managerChatHint": "يجيب المساعد الذكي على أسئلتك ويستكمل التفاصيل الناقصة.",
+    "managerChatFinish": "إنهاء المحادثة وتوليد الوصف والمصفوفة",
+    "managerChatFinishing": "جارٍ التوليد…",
     "managerIntakeMobileQuestion": "السؤال {number}",
     "managerIntakeMobilePlaceholder": "اكتب إجابتك…",
     "managerIntakeMobileSuggestedBadge": "اقتراح جاهز من الذكاء الاصطناعي",

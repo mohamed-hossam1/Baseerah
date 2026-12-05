@@ -25,6 +25,7 @@ export default function ManagerIntakeView({ form }: { form: ManagerIntakeFormVie
   const [messages, setMessages] = useState<ManagerChatMessage[]>(form?.messages ?? [])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
+  const [finishing, setFinishing] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [completed, setCompleted] = useState(form?.status === 'completed')
   const historyRef = useRef<HTMLDivElement | null>(null)
@@ -70,6 +71,27 @@ export default function ManagerIntakeView({ form }: { form: ManagerIntakeFormVie
         </main>
       </div>
     )
+  }
+
+  const onFinish = async () => {
+    if (finishing || sending) return
+    setFinishing(true)
+    setServerError(null)
+    try {
+      const res = await fetch(`/api/manager-intake/${form.token}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ finish: true }),
+      })
+      if (!res.ok) throw new Error('finish failed')
+      const data = (await res.json()) as { ok: boolean; form: ManagerIntakeFormView; completed: boolean }
+      setMessages(data.form.messages ?? [])
+      if (data.completed) setCompleted(true)
+    } catch {
+      setServerError(t('errorGeneric'))
+    } finally {
+      setFinishing(false)
+    }
   }
 
   const onSend = async (event: FormEvent) => {
@@ -171,6 +193,17 @@ export default function ManagerIntakeView({ form }: { form: ManagerIntakeFormVie
               <span className="hidden sm:inline">{t('send')}</span>
             </button>
           </form>
+
+          <button
+            type="button"
+            data-testid="manager-chat-finish"
+            onClick={onFinish}
+            disabled={finishing || sending}
+            className="btn-secondary mt-2 w-full"
+          >
+            {finishing ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+            {finishing ? t('managerChatFinishing') : t('managerChatFinish')}
+          </button>
 
           <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-ink-400">
             <Sparkles size={11} />
