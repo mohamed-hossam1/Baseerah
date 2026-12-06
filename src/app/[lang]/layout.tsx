@@ -57,10 +57,7 @@ export default async function RootLayout({ children, params }: { children: React
             {children}
           </I18nProvider>
         </div>
-      {/* impeccable-live-start */}
-<script src="http://localhost:8400/live.js?token=c16b1f68-226d-4c12-88a5-756b3cfc860c"></script>
-{/* impeccable-live-end */}
-</body>
+      </body>
     </html>
   )
 }

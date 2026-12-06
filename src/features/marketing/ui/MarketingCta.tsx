@@ -1,5 +1,6 @@
 import type React from 'react'
 import { Link } from '@/shared/i18n'
+import { ROUTES } from '@/shared/routes'
 import { cn } from '@/shared/lib/utils'
 
 export type MarketingCtaSize = 'sm' | 'default' | 'lg' | 'wide'
@@ -45,7 +46,7 @@ export function MarketingCta({
   }
 
   return (
-    <Link href={href ?? '#product-demo'} className={classes} {...props}>
+    <Link href={href ?? ROUTES.APP.SIGNUP} className={classes} {...props}>
       {label}
     </Link>
   )

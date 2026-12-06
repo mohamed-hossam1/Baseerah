@@ -7,7 +7,6 @@ import FeaturesInstantAds from './FeaturesInstantAds'
 import FeaturesOneTool from './FeaturesOneTool'
 import Footer from './Footer'
 import Hero from './Hero'
-import InteractiveTabs from './InteractiveTabs'
 import Navbar from './Navbar'
 import PricingFAQ from './PricingFAQ'
 import ProcessFlow from './ProcessFlow'
@@ -25,7 +24,6 @@ export default function MarketingLandingPage({ initialAuthenticated = false }: {
         <FeaturesInstantAds />
         <FeaturesInfiniteReach />
         <ProcessFlow />
-        <InteractiveTabs />
         <ExecutiveQuote />
         <PricingFAQ />
         <BottomCTA isAuthenticated={initialAuthenticated} />

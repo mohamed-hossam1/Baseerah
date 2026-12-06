@@ -4,7 +4,6 @@ export const ROUTES = {
     FEATURES: '#features',
     PROCESS: '#workflow',
     FAQ: '#faq',
-    DEMO: '#product-demo',
   },
   APP: {
     WORKSPACE: '/workspace',
