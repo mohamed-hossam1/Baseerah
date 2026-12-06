@@ -49,6 +49,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "frontend-slides": {
+      "commit": "9906a34d640d2111f724544cbc50f7f130569ae1",
+      "computedHash": "1c6781287ffc504332ec81a61bc7766d2fcee8d2c99d76a463e53bba4c55b840",
+      "skillPath": "SKILL.md",
+      "source": "zarazhangrui/frontend-slides",
+      "sourceType": "github"
+    },
     "git-guardrails-claude-code": {
       "commit": "58af1d77d729302e277e034758973e42561a63f8",
       "computedHash": "7aa92e9d469c6cd0b24ed8accb2e4be681c44c1524d71604c06b4055b7b56482",
